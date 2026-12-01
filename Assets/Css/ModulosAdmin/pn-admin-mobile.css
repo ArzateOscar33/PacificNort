@@ -1,0 +1,73 @@
+/* PN-ADM.01.R1 — no modifica el perfil de tablet/escritorio. */
+#pn-admin-sidebar-backdrop { display: none; }
+@media (max-width: 767.98px) {
+  #main-wrapper[data-layout="vertical"] > .page-wrapper {
+    margin-left: 0 !important; margin-right: 0 !important;
+    width: 100% !important; min-width: 0; max-width: 100%; box-sizing: border-box;
+  }
+  #main-wrapper[data-layout="vertical"] > .topbar .top-navbar .navbar-header {
+    width: 100% !important; max-width: 100%;
+  }
+  #main-wrapper[data-layout="vertical"] > .topbar .top-navbar .navbar-collapse {
+    margin-left: 0 !important; max-width: 100%;
+  }
+  #main-wrapper[data-layout="vertical"] > .topbar .nav-toggler {
+    min-width: 44px; min-height: 44px; text-align: center;
+    flex: 0 0 auto; touch-action: manipulation;
+  }
+  /* El selector original solo oculta mini-sidebar; full tambien debe ocultarse. */
+  #main-wrapper[data-layout="vertical"] > .left-sidebar {
+    position: fixed; top: 0; left: 0 !important; bottom: 0;
+    height: 100%; height: 100dvh; width: 260px !important; max-width: 90vw;
+    box-sizing: border-box; z-index: 40;
+    transform: translateX(-105%); visibility: hidden; pointer-events: none;
+    transition: transform .18s ease, visibility .18s;
+    padding-top: 80px;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  #main-wrapper[data-layout="vertical"].show-sidebar > .left-sidebar {
+    transform: translateX(0); visibility: visible; pointer-events: auto;
+  }
+  #main-wrapper[data-layout="vertical"] > .left-sidebar > .scroll-sidebar {
+    height: 100%; overflow-y: auto !important; overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain;
+    touch-action: pan-y;
+  }
+  #main-wrapper > .left-sidebar > .scroll-sidebar > .ps__rail-x,
+  #main-wrapper > .left-sidebar > .scroll-sidebar > .ps__rail-y { display: none !important; }
+  #main-wrapper > .left-sidebar .sidebar-nav { padding-top: 12px; }
+  #main-wrapper > .left-sidebar .sidebar-nav #sidebarnav .sidebar-link {
+    min-height: 44px; padding-top: 9px; padding-bottom: 9px;
+  }
+  #main-wrapper.show-sidebar > #pn-admin-sidebar-backdrop {
+    display: block; position: fixed; inset: 80px 0 0; z-index: 39;
+    border: 0; border-radius: 0; margin: 0; padding: 0; width: 100%;
+    background: rgba(23,32,51,.36); cursor: pointer;
+  }
+  /* Solo mientras el menu esta abierto: evita sugerencias sobre el fondo. */
+  #main-wrapper.show-sidebar > .page-wrapper { z-index: 0; }
+  /* Catalogos con buscador y boton en un flex 10/2: conservar tabla y modal. */
+  #main-wrapper > .page-wrapper > .container > .row > [class*="col-"] > .card > .card-body > .d-flex.mb-3:has(> .col-md-10) {
+    flex-wrap: wrap; gap: .5rem; align-items: stretch;
+  }
+  #main-wrapper > .page-wrapper > .container > .row > [class*="col-"] > .card > .card-body > .d-flex.mb-3 > .col-md-10,
+  #main-wrapper > .page-wrapper > .container > .row > [class*="col-"] > .card > .card-body > .d-flex.mb-3:has(> .col-md-10) > .col-md-2 {
+    flex: 0 0 100%; width: 100%; max-width: 100%; min-width: 0; position: relative;
+  }
+  #main-wrapper > .page-wrapper > .container > .row > [class*="col-"] > .card > .card-body > .d-flex.mb-3:has(> .col-md-10) > .btn,
+  #main-wrapper > .page-wrapper > .container > .row > [class*="col-"] > .card > .card-body > .d-flex.mb-3:has(> .col-md-10) > .col-md-2 > .btn {
+    width: 100%; min-height: 44px; white-space: normal;
+  }
+  #main-wrapper > .page-wrapper > .container > .row > [class*="col-"] > .card > .card-body > .d-flex.mb-3 > .col-md-10 > input.form-control {
+    font-size: 16px; min-height: 44px;
+  }
+  #main-wrapper > .page-wrapper > .container > .row > [class*="col-"] > .card { min-width: 0; }
+  #main-wrapper > .page-wrapper > .container > .row > [class*="col-"] > .card > .card-body { min-width: 0; }
+  #main-wrapper > .page-wrapper > .container > .row > [class*="col-"] > .card > .card-header > .card-title { word-break: normal; overflow-wrap: break-word; }
+  #main-wrapper > .page-wrapper > .container > .row > [class*="col-"] > .card > .card-body > .table-responsive {
+    max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #main-wrapper[data-layout="vertical"] > .left-sidebar { transition: none; }
+  }
+}

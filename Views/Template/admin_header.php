@@ -181,6 +181,15 @@
             margin-bottom: 0;
         }
     </style>
+    <!-- PN-ADM.01.R1: layout movil compartido. MF/OPP conservan sus perfiles. -->
+    <?php if (empty($pnMFCompactAssets)): ?>
+        <link rel="stylesheet" href="<?= BASE_URL ?>Assets/Css/ModulosAdmin/pn-admin-mobile.css?v=adm01r1" media="(max-width: 767.98px)">
+        <script src="<?= BASE_URL ?>Assets/Js/ModulosAdmin/pn-admin-mobile.js?v=adm01r1" defer></script>
+    <?php endif; ?>
+    <!-- PN-ADM.02.R1: estilos compartidos; MF/OPP conservan su perfil. -->
+    <?php if (empty($pnMFCompactAssets)): ?>
+        <link rel="stylesheet" href="<?= BASE_URL ?>Assets/Css/ModulosAdmin/pn-admin-ui.css?v=adm08r1">
+    <?php endif; ?>
 </head>
 
 <body>

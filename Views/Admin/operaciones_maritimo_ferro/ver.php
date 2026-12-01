@@ -123,6 +123,12 @@ $pnMFCompactAssets = true;
             #mf-section-select { width: 100%; min-height: 44px; font-size: 16px; color: #25324b; border-color: #8492a9; }
             #mf-module-nav #operacionTabs .nav-link { white-space: normal; min-height: 44px; }
         }
+        /* PN-MF.03.1.R2-SIDEBAR-LAYERS: menu sobre tabla sticky; solo al abrir. */
+        @media (max-width: 767.98px) {
+            #main-wrapper.pn-mf-mobile-shell.show-sidebar > #mf-sidebar-backdrop { z-index: 100; }
+            #main-wrapper.pn-mf-mobile-shell.show-sidebar > .left-sidebar { z-index: 101; }
+            #main-wrapper.pn-mf-mobile-shell.show-sidebar > .topbar { z-index: 102; }
+        }
     </style>
     <link rel="stylesheet" href="<?= BASE_URL ?>Assets/Css/ModulosAdmin/mf-column-selector.css?v=mf033">
     <link rel="stylesheet" href="<?= BASE_URL ?>Assets/Css/ModulosAdmin/mf-table-layout.css?v=mf035">

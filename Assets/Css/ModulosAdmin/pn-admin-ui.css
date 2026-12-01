@@ -1,0 +1,595 @@
+/* PN-ADM.02.R1 | Encabezados y tarjetas administrativas.
+   Seccion ADM.02. Conserva fondos, colores y comportamiento del tema.
+   Solo tarjetas principales con encabezado primario y titulo directo.
+   No modifica tablas, modales, tarjetas anidadas, KPIs ni menu. */
+@supports selector(.card:has(> .card-header)) {
+  #main-wrapper > .page-wrapper > :is(.container, .container-fluid) > .row > [class*="col-"] > .card:has(> .card-header.bg-primary > .card-title) {
+    --pn-card-radius: 8px;
+    --pn-card-pad-y: 18px;
+    --pn-card-pad-x: 22px;
+    --pn-header-pad-y: 14px;
+    --pn-title-size: 1.2rem;
+    min-width: 0;
+    border-radius: var(--pn-card-radius);
+    box-shadow: 0 3px 9px rgba(169,184,200,.20);
+    margin-bottom: 20px;
+    /* No overflow:hidden: sugerencias y controles flotantes siguen visibles. */
+  }
+  #main-wrapper > .page-wrapper > :is(.container, .container-fluid) > .row > [class*="col-"] > .card:has(> .card-header.bg-primary > .card-title) > .card-header.bg-primary {
+    padding: var(--pn-header-pad-y) var(--pn-card-pad-x);
+    border-top-left-radius: var(--pn-card-radius);
+    border-top-right-radius: var(--pn-card-radius);
+    min-width: 0;
+  }
+  #main-wrapper > .page-wrapper > :is(.container, .container-fluid) > .row > [class*="col-"] > .card:has(> .card-header.bg-primary > .card-title) > .card-header.bg-primary > .card-title {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    font-size: var(--pn-title-size);
+    font-weight: 600;
+    line-height: 1.35;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: break-word;
+    min-width: 0;
+  }
+  #main-wrapper > .page-wrapper > :is(.container, .container-fluid) > .row > [class*="col-"] > .card:has(> .card-header.bg-primary > .card-title) > .card-body {
+    padding: var(--pn-card-pad-y) var(--pn-card-pad-x);
+    min-width: 0;
+  }
+  @media (min-width: 768px) and (max-width: 1023.98px) {
+    #main-wrapper > .page-wrapper > :is(.container, .container-fluid) > .row > [class*="col-"] > .card:has(> .card-header.bg-primary > .card-title) {
+      --pn-card-pad-x: 16px;
+      --pn-card-pad-y: 16px;
+      --pn-title-size: 1.125rem;
+    }
+  }
+  @media (max-width: 767.98px) {
+    #main-wrapper > .page-wrapper > :is(.container, .container-fluid) > .row > [class*="col-"] > .card:has(> .card-header.bg-primary > .card-title) {
+      --pn-card-pad-x: 12px;
+      --pn-card-pad-y: 12px;
+      --pn-header-pad-y: 12px;
+      --pn-title-size: 1.125rem;
+      margin-bottom: 14px;
+    }
+  }
+}
+
+/* PN-ADM.03.R1 | Tablas administrativas.
+   Solo tablas de catalogos con estructura estandar. No cambia datos,
+   orden, columnas, colores de estado ni tablas especializadas. */
+@supports selector(.table:has(> thead.table-primary)) {
+  #main-wrapper > .page-wrapper > :is(.container, .container-fluid) > .row > [class*="col-"] > .card:has(> .card-header.bg-primary > .card-title) > .card-body > .table-responsive:has(> .table.table-hover:not(.table-dark, .table-sm, .table-bordered, .table-borderless, .table-bordered-pacific, .table-bordered-pacific-p, .dataTable) > thead.table-primary) {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  #main-wrapper > .page-wrapper > :is(.container, .container-fluid) > .row > [class*="col-"] > .card:has(> .card-header.bg-primary > .card-title) > .card-body > .table-responsive > .table.table-hover:not(.table-dark, .table-sm, .table-bordered, .table-borderless, .table-bordered-pacific, .table-bordered-pacific-p, .dataTable):has(> thead.table-primary) {
+    --pn-table-pad-y: 10px;
+    --pn-table-pad-x: 12px;
+    width: 100%;
+    margin-bottom: 0;
+    color: #56627a;
+  }
+  #main-wrapper > .page-wrapper > :is(.container, .container-fluid) > .row > [class*="col-"] > .card:has(> .card-header.bg-primary > .card-title) > .card-body > .table-responsive > .table.table-hover:not(.table-dark, .table-sm, .table-bordered, .table-borderless, .table-bordered-pacific, .table-bordered-pacific-p, .dataTable):has(> thead.table-primary) > thead > tr > th {
+    padding: var(--pn-table-pad-y) var(--pn-table-pad-x);
+    font-weight: 600;
+    line-height: 1.4;
+    vertical-align: middle;
+  }
+  #main-wrapper > .page-wrapper > :is(.container, .container-fluid) > .row > [class*="col-"] > .card:has(> .card-header.bg-primary > .card-title) > .card-body > .table-responsive > .table.table-hover:not(.table-dark, .table-sm, .table-bordered, .table-borderless, .table-bordered-pacific, .table-bordered-pacific-p, .dataTable):has(> thead.table-primary) > tbody > tr > :is(td, th) {
+    padding: var(--pn-table-pad-y) var(--pn-table-pad-x);
+    vertical-align: middle;
+    line-height: 1.45;
+  }
+  /* Resaltado del tema al navegar con teclado; sin alterar fondos de estado. */
+  #main-wrapper > .page-wrapper > :is(.container, .container-fluid) > .row > [class*="col-"] > .card:has(> .card-header.bg-primary > .card-title) > .card-body > .table-responsive > .table.table-hover:not(.table-dark, .table-sm, .table-bordered, .table-borderless, .table-bordered-pacific, .table-bordered-pacific-p, .dataTable):has(> thead.table-primary) > tbody > tr:focus-within {
+    outline: 2px solid #5f76e8;
+    outline-offset: -2px;
+  }
+  @media (max-width: 1023.98px) {
+    #main-wrapper > .page-wrapper > :is(.container, .container-fluid) > .row > [class*="col-"] > .card:has(> .card-header.bg-primary > .card-title) > .card-body > .table-responsive > .table.table-hover:not(.table-dark, .table-sm, .table-bordered, .table-borderless, .table-bordered-pacific, .table-bordered-pacific-p, .dataTable):has(> thead.table-primary) { --pn-table-pad-y: 9px; --pn-table-pad-x: 10px; }
+    #main-wrapper > .page-wrapper > :is(.container, .container-fluid) > .row > [class*="col-"] > .card:has(> .card-header.bg-primary > .card-title) > .card-body > .table-responsive > .table.table-hover:not(.table-dark, .table-sm, .table-bordered, .table-borderless, .table-bordered-pacific, .table-bordered-pacific-p, .dataTable):has(> thead.table-primary):has(> thead > tr > th:nth-child(4)) { min-width: 480px; }
+    #main-wrapper > .page-wrapper > :is(.container, .container-fluid) > .row > [class*="col-"] > .card:has(> .card-header.bg-primary > .card-title) > .card-body > .table-responsive > .table.table-hover:not(.table-dark, .table-sm, .table-bordered, .table-borderless, .table-bordered-pacific, .table-bordered-pacific-p, .dataTable):has(> thead.table-primary):has(> thead > tr > th:nth-child(7)) { min-width: 760px; }
+    #main-wrapper > .page-wrapper > :is(.container, .container-fluid) > .row > [class*="col-"] > .card:has(> .card-header.bg-primary > .card-title) > .card-body > .table-responsive > .table.table-hover:not(.table-dark, .table-sm, .table-bordered, .table-borderless, .table-bordered-pacific, .table-bordered-pacific-p, .dataTable):has(> thead.table-primary) > thead > tr > th { white-space: nowrap; }
+    #main-wrapper > .page-wrapper > :is(.container, .container-fluid) > .row > [class*="col-"] > .card:has(> .card-header.bg-primary > .card-title) > .card-body > .table-responsive > .table.table-hover:not(.table-dark, .table-sm, .table-bordered, .table-borderless, .table-bordered-pacific, .table-bordered-pacific-p, .dataTable):has(> thead.table-primary) > tbody > tr > td:last-child:has(> .btn) { white-space: nowrap; }
+  }
+  @media (max-width: 767.98px) {
+    #main-wrapper > .page-wrapper > :is(.container, .container-fluid) > .row > [class*="col-"] > .card:has(> .card-header.bg-primary > .card-title) > .card-body > .table-responsive > .table.table-hover:not(.table-dark, .table-sm, .table-bordered, .table-borderless, .table-bordered-pacific, .table-bordered-pacific-p, .dataTable):has(> thead.table-primary) { --pn-table-pad-y: 8px; --pn-table-pad-x: 7px; }
+  }
+  /* El estilo de impresion no recibe el ancho minimo ni el scroll. */
+  @media print {
+    #main-wrapper > .page-wrapper > :is(.container, .container-fluid) > .row > [class*="col-"] > .card:has(> .card-header.bg-primary > .card-title) > .card-body > .table-responsive:has(> .table.table-hover:not(.table-dark, .table-sm, .table-bordered, .table-borderless, .table-bordered-pacific, .table-bordered-pacific-p, .dataTable) > thead.table-primary) { overflow: visible; }
+    #main-wrapper > .page-wrapper > :is(.container, .container-fluid) > .row > [class*="col-"] > .card:has(> .card-header.bg-primary > .card-title) > .card-body > .table-responsive > .table.table-hover:not(.table-dark, .table-sm, .table-bordered, .table-borderless, .table-bordered-pacific, .table-bordered-pacific-p, .dataTable):has(> thead.table-primary) { min-width: 0 !important; }
+    #main-wrapper > .page-wrapper > :is(.container, .container-fluid) > .row > [class*="col-"] > .card:has(> .card-header.bg-primary > .card-title) > .card-body > .table-responsive > .table.table-hover:not(.table-dark, .table-sm, .table-bordered, .table-borderless, .table-bordered-pacific, .table-bordered-pacific-p, .dataTable):has(> thead.table-primary) > thead > tr > th,
+    #main-wrapper > .page-wrapper > :is(.container, .container-fluid) > .row > [class*="col-"] > .card:has(> .card-header.bg-primary > .card-title) > .card-body > .table-responsive > .table.table-hover:not(.table-dark, .table-sm, .table-bordered, .table-borderless, .table-bordered-pacific, .table-bordered-pacific-p, .dataTable):has(> thead.table-primary) > tbody > tr > td:last-child:has(> .btn) { white-space: normal; }
+  }
+}
+
+/* PN-ADM.04.R1 | Botones y acciones administrativas.
+   Solo acciones directas de catalogos y formularios modales estandar.
+   No cambia colores, iconos, textos, atributos, eventos o estados disabled.
+   Sin cambios en grupos de botones, dropdowns, tabs, tablas especiales o MF/OPP. */
+@supports selector(.card:has(> .card-header)) {
+  #main-wrapper > .page-wrapper > :is(.container, .container-fluid) > .row > [class*="col-"] > .card:has(> .card-header.bg-primary > .card-title) > .card-body > :is(.d-flex, .row) > :is(button, a).btn:is(.btn-primary, .btn-info, .btn-danger, .btn-secondary, .btn-success, .btn-warning, .btn-outline-primary, .btn-outline-secondary, .btn-outline-danger):not(.dropdown-toggle, .btn-lg, .btn-block, .rounded-circle, [data-toggle="dropdown"], [data-bs-toggle="dropdown"], [data-toggle="collapse"], [data-bs-toggle="collapse"], [data-toggle="tab"], [data-bs-toggle="tab"]),
+  #main-wrapper > .page-wrapper > :is(.container, .container-fluid) > .row > [class*="col-"] > .card:has(> .card-header.bg-primary > .card-title) > .card-body > :is(.d-flex, .row) > :is(.d-flex, [class*="col-"]) > :is(button, a).btn:is(.btn-primary, .btn-info, .btn-danger, .btn-secondary, .btn-success, .btn-warning, .btn-outline-primary, .btn-outline-secondary, .btn-outline-danger):not(.dropdown-toggle, .btn-lg, .btn-block, .rounded-circle, [data-toggle="dropdown"], [data-bs-toggle="dropdown"], [data-toggle="collapse"], [data-bs-toggle="collapse"], [data-toggle="tab"], [data-bs-toggle="tab"]),
+  #main-wrapper > .page-wrapper > :is(.container, .container-fluid) > .row > [class*="col-"] > .card:has(> .card-header.bg-primary > .card-title) > .card-body > .table-responsive > .table.table-hover:not(.table-dark, .table-sm, .table-bordered, .table-borderless, .table-bordered-pacific, .table-bordered-pacific-p, .dataTable):has(> thead.table-primary) > tbody > tr > td:last-child:not([colspan]) > :is(button, a).btn:is(.btn-primary, .btn-info, .btn-danger, .btn-secondary, .btn-success, .btn-warning, .btn-outline-primary, .btn-outline-secondary, .btn-outline-danger):not(.dropdown-toggle, .btn-lg, .btn-block, .rounded-circle, [data-toggle="dropdown"], [data-bs-toggle="dropdown"], [data-toggle="collapse"], [data-bs-toggle="collapse"], [data-toggle="tab"], [data-bs-toggle="tab"]),
+  #main-wrapper > .page-wrapper > .modal > .modal-dialog.modal-dialog-centered > .modal-content > .modal-body > form > .modal-footer > :is(button, a).btn:is(.btn-primary, .btn-secondary, .btn-success, .btn-danger, .btn-outline-secondary):not(.dropdown-toggle, .btn-lg, .btn-block, .rounded-circle):is([type="submit"], [data-bs-dismiss="modal"], [data-dismiss="modal"]),
+  #main-wrapper > .page-wrapper > .modal > .modal-dialog.modal-dialog-centered > .modal-content > .modal-footer > :is(button, a).btn:is(.btn-primary, .btn-secondary, .btn-success, .btn-danger, .btn-outline-secondary):not(.dropdown-toggle, .btn-lg, .btn-block, .rounded-circle):is([type="submit"], [data-bs-dismiss="modal"], [data-dismiss="modal"]) {
+    border-radius: 5px;
+    min-height: 36px;
+    max-width: 100%;
+    line-height: 1.35;
+    vertical-align: middle;
+    font-weight: 500;
+  }
+  #main-wrapper > .page-wrapper > :is(.container, .container-fluid) > .row > [class*="col-"] > .card:has(> .card-header.bg-primary > .card-title) > .card-body > :is(.d-flex, .row) > :is(button, a).btn:is(.btn-primary, .btn-info, .btn-danger, .btn-secondary, .btn-success, .btn-warning, .btn-outline-primary, .btn-outline-secondary, .btn-outline-danger):not(.dropdown-toggle, .btn-lg, .btn-block, .rounded-circle, [data-toggle="dropdown"], [data-bs-toggle="dropdown"], [data-toggle="collapse"], [data-bs-toggle="collapse"], [data-toggle="tab"], [data-bs-toggle="tab"]),
+  #main-wrapper > .page-wrapper > :is(.container, .container-fluid) > .row > [class*="col-"] > .card:has(> .card-header.bg-primary > .card-title) > .card-body > :is(.d-flex, .row) > :is(.d-flex, [class*="col-"]) > :is(button, a).btn:is(.btn-primary, .btn-info, .btn-danger, .btn-secondary, .btn-success, .btn-warning, .btn-outline-primary, .btn-outline-secondary, .btn-outline-danger):not(.dropdown-toggle, .btn-lg, .btn-block, .rounded-circle, [data-toggle="dropdown"], [data-bs-toggle="dropdown"], [data-toggle="collapse"], [data-bs-toggle="collapse"], [data-toggle="tab"], [data-bs-toggle="tab"]),
+  #main-wrapper > .page-wrapper > .modal > .modal-dialog.modal-dialog-centered > .modal-content > .modal-body > form > .modal-footer > :is(button, a).btn:is(.btn-primary, .btn-secondary, .btn-success, .btn-danger, .btn-outline-secondary):not(.dropdown-toggle, .btn-lg, .btn-block, .rounded-circle):is([type="submit"], [data-bs-dismiss="modal"], [data-dismiss="modal"]),
+  #main-wrapper > .page-wrapper > .modal > .modal-dialog.modal-dialog-centered > .modal-content > .modal-footer > :is(button, a).btn:is(.btn-primary, .btn-secondary, .btn-success, .btn-danger, .btn-outline-secondary):not(.dropdown-toggle, .btn-lg, .btn-block, .rounded-circle):is([type="submit"], [data-bs-dismiss="modal"], [data-dismiss="modal"]) {
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+  #main-wrapper > .page-wrapper > :is(.container, .container-fluid) > .row > [class*="col-"] > .card:has(> .card-header.bg-primary > .card-title) > .card-body > .table-responsive > .table.table-hover:not(.table-dark, .table-sm, .table-bordered, .table-borderless, .table-bordered-pacific, .table-bordered-pacific-p, .dataTable):has(> thead.table-primary) > tbody > tr > td:last-child:not([colspan]) > :is(button, a).btn:is(.btn-primary, .btn-info, .btn-danger, .btn-secondary, .btn-success, .btn-warning, .btn-outline-primary, .btn-outline-secondary, .btn-outline-danger):not(.dropdown-toggle, .btn-lg, .btn-block, .rounded-circle, [data-toggle="dropdown"], [data-bs-toggle="dropdown"], [data-toggle="collapse"], [data-bs-toggle="collapse"], [data-toggle="tab"], [data-bs-toggle="tab"]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .3rem;
+    min-height: 32px;
+    padding: .3rem .55rem;
+    white-space: nowrap;
+    margin-block: 2px;
+  }
+  #main-wrapper > .page-wrapper > :is(.container, .container-fluid) > .row > [class*="col-"] > .card:has(> .card-header.bg-primary > .card-title) > .card-body > .table-responsive > .table.table-hover:not(.table-dark, .table-sm, .table-bordered, .table-borderless, .table-bordered-pacific, .table-bordered-pacific-p, .dataTable):has(> thead.table-primary) > tbody > tr > td:last-child:not([colspan]) > :is(button, a).btn:is(.btn-primary, .btn-info, .btn-danger, .btn-secondary, .btn-success, .btn-warning, .btn-outline-primary, .btn-outline-secondary, .btn-outline-danger):not(.dropdown-toggle, .btn-lg, .btn-block, .rounded-circle, [data-toggle="dropdown"], [data-bs-toggle="dropdown"], [data-toggle="collapse"], [data-bs-toggle="collapse"], [data-toggle="tab"], [data-bs-toggle="tab"]) + :is(button, a).btn:is(.btn-primary, .btn-info, .btn-danger, .btn-secondary, .btn-success, .btn-warning, .btn-outline-primary, .btn-outline-secondary, .btn-outline-danger):not(.dropdown-toggle, .btn-lg, .btn-block, .rounded-circle, [data-toggle="dropdown"], [data-bs-toggle="dropdown"], [data-toggle="collapse"], [data-bs-toggle="collapse"], [data-toggle="tab"], [data-bs-toggle="tab"]) {
+    margin-inline-start: 3px;
+  }
+  #main-wrapper > .page-wrapper > :is(.container, .container-fluid) > .row > [class*="col-"] > .card:has(> .card-header.bg-primary > .card-title) > .card-body > :is(.d-flex, .row) > :is(button, a).btn:is(.btn-primary, .btn-info, .btn-danger, .btn-secondary, .btn-success, .btn-warning, .btn-outline-primary, .btn-outline-secondary, .btn-outline-danger):not(.dropdown-toggle, .btn-lg, .btn-block, .rounded-circle, [data-toggle="dropdown"], [data-bs-toggle="dropdown"], [data-toggle="collapse"], [data-bs-toggle="collapse"], [data-toggle="tab"], [data-bs-toggle="tab"]):focus-visible,
+  #main-wrapper > .page-wrapper > :is(.container, .container-fluid) > .row > [class*="col-"] > .card:has(> .card-header.bg-primary > .card-title) > .card-body > :is(.d-flex, .row) > :is(.d-flex, [class*="col-"]) > :is(button, a).btn:is(.btn-primary, .btn-info, .btn-danger, .btn-secondary, .btn-success, .btn-warning, .btn-outline-primary, .btn-outline-secondary, .btn-outline-danger):not(.dropdown-toggle, .btn-lg, .btn-block, .rounded-circle, [data-toggle="dropdown"], [data-bs-toggle="dropdown"], [data-toggle="collapse"], [data-bs-toggle="collapse"], [data-toggle="tab"], [data-bs-toggle="tab"]):focus-visible,
+  #main-wrapper > .page-wrapper > :is(.container, .container-fluid) > .row > [class*="col-"] > .card:has(> .card-header.bg-primary > .card-title) > .card-body > .table-responsive > .table.table-hover:not(.table-dark, .table-sm, .table-bordered, .table-borderless, .table-bordered-pacific, .table-bordered-pacific-p, .dataTable):has(> thead.table-primary) > tbody > tr > td:last-child:not([colspan]) > :is(button, a).btn:is(.btn-primary, .btn-info, .btn-danger, .btn-secondary, .btn-success, .btn-warning, .btn-outline-primary, .btn-outline-secondary, .btn-outline-danger):not(.dropdown-toggle, .btn-lg, .btn-block, .rounded-circle, [data-toggle="dropdown"], [data-bs-toggle="dropdown"], [data-toggle="collapse"], [data-bs-toggle="collapse"], [data-toggle="tab"], [data-bs-toggle="tab"]):focus-visible,
+  #main-wrapper > .page-wrapper > .modal > .modal-dialog.modal-dialog-centered > .modal-content > .modal-body > form > .modal-footer > :is(button, a).btn:is(.btn-primary, .btn-secondary, .btn-success, .btn-danger, .btn-outline-secondary):not(.dropdown-toggle, .btn-lg, .btn-block, .rounded-circle):is([type="submit"], [data-bs-dismiss="modal"], [data-dismiss="modal"]):focus-visible,
+  #main-wrapper > .page-wrapper > .modal > .modal-dialog.modal-dialog-centered > .modal-content > .modal-footer > :is(button, a).btn:is(.btn-primary, .btn-secondary, .btn-success, .btn-danger, .btn-outline-secondary):not(.dropdown-toggle, .btn-lg, .btn-block, .rounded-circle):is([type="submit"], [data-bs-dismiss="modal"], [data-dismiss="modal"]):focus-visible {
+    outline: 2px solid #56627a;
+    outline-offset: 2px;
+  }
+  @media (max-width: 1023.98px) {
+    #main-wrapper > .page-wrapper > :is(.container, .container-fluid) > .row > [class*="col-"] > .card:has(> .card-header.bg-primary > .card-title) > .card-body > .table-responsive > .table.table-hover:not(.table-dark, .table-sm, .table-bordered, .table-borderless, .table-bordered-pacific, .table-bordered-pacific-p, .dataTable):has(> thead.table-primary) > tbody > tr > td:last-child:not([colspan]) > :is(button, a).btn:is(.btn-primary, .btn-info, .btn-danger, .btn-secondary, .btn-success, .btn-warning, .btn-outline-primary, .btn-outline-secondary, .btn-outline-danger):not(.dropdown-toggle, .btn-lg, .btn-block, .rounded-circle, [data-toggle="dropdown"], [data-bs-toggle="dropdown"], [data-toggle="collapse"], [data-bs-toggle="collapse"], [data-toggle="tab"], [data-bs-toggle="tab"]) {
+      min-height: 36px;
+    }
+  }
+  @media (max-width: 767.98px), (pointer: coarse) {
+    #main-wrapper > .page-wrapper > :is(.container, .container-fluid) > .row > [class*="col-"] > .card:has(> .card-header.bg-primary > .card-title) > .card-body > :is(.d-flex, .row) > :is(button, a).btn:is(.btn-primary, .btn-info, .btn-danger, .btn-secondary, .btn-success, .btn-warning, .btn-outline-primary, .btn-outline-secondary, .btn-outline-danger):not(.dropdown-toggle, .btn-lg, .btn-block, .rounded-circle, [data-toggle="dropdown"], [data-bs-toggle="dropdown"], [data-toggle="collapse"], [data-bs-toggle="collapse"], [data-toggle="tab"], [data-bs-toggle="tab"]),
+    #main-wrapper > .page-wrapper > :is(.container, .container-fluid) > .row > [class*="col-"] > .card:has(> .card-header.bg-primary > .card-title) > .card-body > :is(.d-flex, .row) > :is(.d-flex, [class*="col-"]) > :is(button, a).btn:is(.btn-primary, .btn-info, .btn-danger, .btn-secondary, .btn-success, .btn-warning, .btn-outline-primary, .btn-outline-secondary, .btn-outline-danger):not(.dropdown-toggle, .btn-lg, .btn-block, .rounded-circle, [data-toggle="dropdown"], [data-bs-toggle="dropdown"], [data-toggle="collapse"], [data-bs-toggle="collapse"], [data-toggle="tab"], [data-bs-toggle="tab"]),
+    #main-wrapper > .page-wrapper > :is(.container, .container-fluid) > .row > [class*="col-"] > .card:has(> .card-header.bg-primary > .card-title) > .card-body > .table-responsive > .table.table-hover:not(.table-dark, .table-sm, .table-bordered, .table-borderless, .table-bordered-pacific, .table-bordered-pacific-p, .dataTable):has(> thead.table-primary) > tbody > tr > td:last-child:not([colspan]) > :is(button, a).btn:is(.btn-primary, .btn-info, .btn-danger, .btn-secondary, .btn-success, .btn-warning, .btn-outline-primary, .btn-outline-secondary, .btn-outline-danger):not(.dropdown-toggle, .btn-lg, .btn-block, .rounded-circle, [data-toggle="dropdown"], [data-bs-toggle="dropdown"], [data-toggle="collapse"], [data-bs-toggle="collapse"], [data-toggle="tab"], [data-bs-toggle="tab"]),
+    #main-wrapper > .page-wrapper > .modal > .modal-dialog.modal-dialog-centered > .modal-content > .modal-body > form > .modal-footer > :is(button, a).btn:is(.btn-primary, .btn-secondary, .btn-success, .btn-danger, .btn-outline-secondary):not(.dropdown-toggle, .btn-lg, .btn-block, .rounded-circle):is([type="submit"], [data-bs-dismiss="modal"], [data-dismiss="modal"]),
+    #main-wrapper > .page-wrapper > .modal > .modal-dialog.modal-dialog-centered > .modal-content > .modal-footer > :is(button, a).btn:is(.btn-primary, .btn-secondary, .btn-success, .btn-danger, .btn-outline-secondary):not(.dropdown-toggle, .btn-lg, .btn-block, .rounded-circle):is([type="submit"], [data-bs-dismiss="modal"], [data-dismiss="modal"]) {
+      min-height: 44px;
+      min-width: 44px;
+    }
+    #main-wrapper > .page-wrapper > :is(.container, .container-fluid) > .row > [class*="col-"] > .card:has(> .card-header.bg-primary > .card-title) > .card-body > .table-responsive > .table.table-hover:not(.table-dark, .table-sm, .table-bordered, .table-borderless, .table-bordered-pacific, .table-bordered-pacific-p, .dataTable):has(> thead.table-primary) > tbody > tr > td:last-child:not([colspan]) > :is(button, a).btn:is(.btn-primary, .btn-info, .btn-danger, .btn-secondary, .btn-success, .btn-warning, .btn-outline-primary, .btn-outline-secondary, .btn-outline-danger):not(.dropdown-toggle, .btn-lg, .btn-block, .rounded-circle, [data-toggle="dropdown"], [data-bs-toggle="dropdown"], [data-toggle="collapse"], [data-bs-toggle="collapse"], [data-toggle="tab"], [data-bs-toggle="tab"]) {
+      padding: .35rem .5rem;
+    }
+  }
+}
+
+/* PN-ADM.05.R1 | Buscadores y formularios administrativos.
+   Solo buscadores AJAX estandar y campos directos de formularios modales
+   centrados con encabezado primario. No cambia DOM, eventos, validacion,
+   colores de estado, visibilidad de sugerencias ni controles especializados. */
+@supports selector(.card:has(> .card-header)) {
+  #main-wrapper > .page-wrapper > :is(.container, .container-fluid) > .row > [class*="col-"] > .card:has(> .card-header.bg-primary > .card-title) > .card-body > :is(.d-flex, .row) > [class*="col-"]:has(> input.form-control[id^="buscar"]):has(> .list-group[id^="sugerencias"]) > input.form-control[id^="buscar"],
+  #main-wrapper > .page-wrapper > .modal > .modal-dialog.modal-dialog-centered > .modal-content:has(> .modal-header.bg-primary) > .modal-body > form > :is(.mb-3, .form-group, .col-12, .col-md-6) > :is(input.form-control:not([type="hidden"], [type="file"], [type="color"], [type="range"], [type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="reset"]), select.form-control, select.form-select, textarea.form-control):not(.form-control-sm, .form-control-lg, .form-select-sm, .form-select-lg, .select2-hidden-accessible, [hidden]),
+  #main-wrapper > .page-wrapper > .modal > .modal-dialog.modal-dialog-centered > .modal-content:has(> .modal-header.bg-primary) > .modal-body > form > .row > [class*="col-"] > :is(input.form-control:not([type="hidden"], [type="file"], [type="color"], [type="range"], [type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="reset"]), select.form-control, select.form-select, textarea.form-control):not(.form-control-sm, .form-control-lg, .form-select-sm, .form-select-lg, .select2-hidden-accessible, [hidden]),
+  #main-wrapper > .page-wrapper > .modal > .modal-dialog.modal-dialog-centered > .modal-content:has(> .modal-header.bg-primary) > .modal-body > form > .row > [class*="col-"] > :is(.mb-3, .form-group) > :is(input.form-control:not([type="hidden"], [type="file"], [type="color"], [type="range"], [type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="reset"]), select.form-control, select.form-select, textarea.form-control):not(.form-control-sm, .form-control-lg, .form-select-sm, .form-select-lg, .select2-hidden-accessible, [hidden]) {
+    border-radius: 5px;
+    min-height: 40px;
+    max-width: 100%;
+    min-width: 0;
+    line-height: 1.45;
+  }
+  #main-wrapper > .page-wrapper > :is(.container, .container-fluid) > .row > [class*="col-"] > .card:has(> .card-header.bg-primary > .card-title) > .card-body > :is(.d-flex, .row) > [class*="col-"]:has(> input.form-control[id^="buscar"]):has(> .list-group[id^="sugerencias"]) > input.form-control[id^="buscar"]:focus-visible,
+  #main-wrapper > .page-wrapper > .modal > .modal-dialog.modal-dialog-centered > .modal-content:has(> .modal-header.bg-primary) > .modal-body > form > :is(.mb-3, .form-group, .col-12, .col-md-6) > :is(input.form-control:not([type="hidden"], [type="file"], [type="color"], [type="range"], [type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="reset"]), select.form-control, select.form-select, textarea.form-control):not(.form-control-sm, .form-control-lg, .form-select-sm, .form-select-lg, .select2-hidden-accessible, [hidden]):focus-visible,
+  #main-wrapper > .page-wrapper > .modal > .modal-dialog.modal-dialog-centered > .modal-content:has(> .modal-header.bg-primary) > .modal-body > form > .row > [class*="col-"] > :is(input.form-control:not([type="hidden"], [type="file"], [type="color"], [type="range"], [type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="reset"]), select.form-control, select.form-select, textarea.form-control):not(.form-control-sm, .form-control-lg, .form-select-sm, .form-select-lg, .select2-hidden-accessible, [hidden]):focus-visible,
+  #main-wrapper > .page-wrapper > .modal > .modal-dialog.modal-dialog-centered > .modal-content:has(> .modal-header.bg-primary) > .modal-body > form > .row > [class*="col-"] > :is(.mb-3, .form-group) > :is(input.form-control:not([type="hidden"], [type="file"], [type="color"], [type="range"], [type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="reset"]), select.form-control, select.form-select, textarea.form-control):not(.form-control-sm, .form-control-lg, .form-select-sm, .form-select-lg, .select2-hidden-accessible, [hidden]):focus-visible {
+    outline: 2px solid #5f76e8;
+    outline-offset: 2px;
+  }
+  #main-wrapper > .page-wrapper > .modal > .modal-dialog.modal-dialog-centered > .modal-content:has(> .modal-header.bg-primary) > .modal-body > form > :is(.mb-3, .form-group, .col-12, .col-md-6) > label,
+  #main-wrapper > .page-wrapper > .modal > .modal-dialog.modal-dialog-centered > .modal-content:has(> .modal-header.bg-primary) > .modal-body > form > .row > [class*="col-"] > label,
+  #main-wrapper > .page-wrapper > .modal > .modal-dialog.modal-dialog-centered > .modal-content:has(> .modal-header.bg-primary) > .modal-body > form > .row > [class*="col-"] > :is(.mb-3, .form-group) > label {
+    font-weight: 500;
+    line-height: 1.4;
+    margin-bottom: .35rem;
+    overflow-wrap: break-word;
+  }
+  #main-wrapper > .page-wrapper > :is(.container, .container-fluid) > .row > [class*="col-"] > .card:has(> .card-header.bg-primary > .card-title) > .card-body > :is(.d-flex, .row) > [class*="col-"]:has(> input.form-control[id^="buscar"]):has(> .list-group[id^="sugerencias"]) {
+    position: relative;
+    min-width: 0;
+  }
+  #main-wrapper > .page-wrapper > :is(.container, .container-fluid) > .row > [class*="col-"] > .card:has(> .card-header.bg-primary > .card-title) > .card-body > :is(.d-flex, .row) > [class*="col-"]:has(> input.form-control[id^="buscar"]):has(> .list-group[id^="sugerencias"]) > .list-group.position-absolute[id^="sugerencias"] {
+    left: 0;
+    right: 0;
+    max-width: 100%;
+    max-height: 280px;
+    max-height: min(280px, 40vh);
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    border-radius: 5px;
+    box-shadow: 0 4px 12px rgba(169,184,200,.28);
+  }
+  #main-wrapper > .page-wrapper > :is(.container, .container-fluid) > .row > [class*="col-"] > .card:has(> .card-header.bg-primary > .card-title) > .card-body > :is(.d-flex, .row) > [class*="col-"]:has(> input.form-control[id^="buscar"]):has(> .list-group[id^="sugerencias"]) > .list-group.position-absolute[id^="sugerencias"] > :is(.list-group-item, a, button) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.4;
+    min-height: 36px;
+  }
+  #main-wrapper > .page-wrapper > :is(.container, .container-fluid) > .row > [class*="col-"] > .card:has(> .card-header.bg-primary > .card-title) > .card-body > :is(.d-flex, .row) > [class*="col-"]:has(> input.form-control[id^="buscar"]):has(> .list-group[id^="sugerencias"]) > .list-group.position-absolute[id^="sugerencias"] > :is(a, button, [tabindex]):focus-visible {
+    outline: 2px solid #5f76e8;
+    outline-offset: -2px;
+  }
+  @media (max-width: 767.98px), (pointer: coarse) {
+    #main-wrapper > .page-wrapper > :is(.container, .container-fluid) > .row > [class*="col-"] > .card:has(> .card-header.bg-primary > .card-title) > .card-body > :is(.d-flex, .row) > [class*="col-"]:has(> input.form-control[id^="buscar"]):has(> .list-group[id^="sugerencias"]) > input.form-control[id^="buscar"],
+    #main-wrapper > .page-wrapper > .modal > .modal-dialog.modal-dialog-centered > .modal-content:has(> .modal-header.bg-primary) > .modal-body > form > :is(.mb-3, .form-group, .col-12, .col-md-6) > :is(input.form-control:not([type="hidden"], [type="file"], [type="color"], [type="range"], [type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="reset"]), select.form-control, select.form-select, textarea.form-control):not(.form-control-sm, .form-control-lg, .form-select-sm, .form-select-lg, .select2-hidden-accessible, [hidden]),
+    #main-wrapper > .page-wrapper > .modal > .modal-dialog.modal-dialog-centered > .modal-content:has(> .modal-header.bg-primary) > .modal-body > form > .row > [class*="col-"] > :is(input.form-control:not([type="hidden"], [type="file"], [type="color"], [type="range"], [type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="reset"]), select.form-control, select.form-select, textarea.form-control):not(.form-control-sm, .form-control-lg, .form-select-sm, .form-select-lg, .select2-hidden-accessible, [hidden]),
+    #main-wrapper > .page-wrapper > .modal > .modal-dialog.modal-dialog-centered > .modal-content:has(> .modal-header.bg-primary) > .modal-body > form > .row > [class*="col-"] > :is(.mb-3, .form-group) > :is(input.form-control:not([type="hidden"], [type="file"], [type="color"], [type="range"], [type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="reset"]), select.form-control, select.form-select, textarea.form-control):not(.form-control-sm, .form-control-lg, .form-select-sm, .form-select-lg, .select2-hidden-accessible, [hidden]) {
+      min-height: 44px;
+      font-size: 16px;
+    }
+    #main-wrapper > .page-wrapper > :is(.container, .container-fluid) > .row > [class*="col-"] > .card:has(> .card-header.bg-primary > .card-title) > .card-body > :is(.d-flex, .row) > [class*="col-"]:has(> input.form-control[id^="buscar"]):has(> .list-group[id^="sugerencias"]) > .list-group.position-absolute[id^="sugerencias"] > :is(.list-group-item, a, button) {
+      min-height: 44px;
+    }
+  }
+}
+
+/* PN-ADM.06.R1 | Ventanas modales administrativas.
+   Solo formularios centrados con encabezado primario y footer estandar.
+   Mantiene el ancho de Bootstrap en escritorio, el backdrop, el foco y los
+   eventos. El modal completo se desplaza: no se recortan listas ni se mueven
+   botones fuera de su formulario. No aplica a MF/OPP ni modales especiales. */
+@supports selector(.modal-content:has(> .modal-header)) {
+  #main-wrapper > .page-wrapper > .modal > .modal-dialog.modal-dialog-centered:not(.modal-dialog-scrollable, .modal-fullscreen, [class*="modal-fullscreen-"], .modal-sm):has(> .modal-content > .modal-header.bg-primary > .modal-title):has(> .modal-content > .modal-body > form):has(> .modal-content > .modal-body > form > .modal-footer, > .modal-content > .modal-footer) > .modal-content {
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(169,184,200,.24);
+    min-width: 0;
+  }
+  #main-wrapper > .page-wrapper > .modal > .modal-dialog.modal-dialog-centered:not(.modal-dialog-scrollable, .modal-fullscreen, [class*="modal-fullscreen-"], .modal-sm):has(> .modal-content > .modal-header.bg-primary > .modal-title):has(> .modal-content > .modal-body > form):has(> .modal-content > .modal-body > form > .modal-footer, > .modal-content > .modal-footer) > .modal-content > .modal-header {
+    border-top-left-radius: 7px;
+    border-top-right-radius: 7px;
+    align-items: center;
+    gap: .5rem;
+    padding: 14px 18px;
+  }
+  #main-wrapper > .page-wrapper > .modal > .modal-dialog.modal-dialog-centered:not(.modal-dialog-scrollable, .modal-fullscreen, [class*="modal-fullscreen-"], .modal-sm):has(> .modal-content > .modal-header.bg-primary > .modal-title):has(> .modal-content > .modal-body > form):has(> .modal-content > .modal-body > form > .modal-footer, > .modal-content > .modal-footer) > .modal-content > .modal-header > .modal-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.35;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+  #main-wrapper > .page-wrapper > .modal > .modal-dialog.modal-dialog-centered:not(.modal-dialog-scrollable, .modal-fullscreen, [class*="modal-fullscreen-"], .modal-sm):has(> .modal-content > .modal-header.bg-primary > .modal-title):has(> .modal-content > .modal-body > form):has(> .modal-content > .modal-body > form > .modal-footer, > .modal-content > .modal-footer) > .modal-content > .modal-header > :is(.btn-close, .close) {
+    flex-shrink: 0;
+  }
+  #main-wrapper > .page-wrapper > .modal > .modal-dialog.modal-dialog-centered:not(.modal-dialog-scrollable, .modal-fullscreen, [class*="modal-fullscreen-"], .modal-sm):has(> .modal-content > .modal-header.bg-primary > .modal-title):has(> .modal-content > .modal-body > form):has(> .modal-content > .modal-body > form > .modal-footer, > .modal-content > .modal-footer) > .modal-content > .modal-body {
+    min-width: 0;
+    padding: 18px;
+  }
+  #main-wrapper > .page-wrapper > .modal > .modal-dialog.modal-dialog-centered:not(.modal-dialog-scrollable, .modal-fullscreen, [class*="modal-fullscreen-"], .modal-sm):has(> .modal-content > .modal-header.bg-primary > .modal-title):has(> .modal-content > .modal-body > form):has(> .modal-content > .modal-body > form > .modal-footer, > .modal-content > .modal-footer) > .modal-content > .modal-footer,
+  #main-wrapper > .page-wrapper > .modal > .modal-dialog.modal-dialog-centered:not(.modal-dialog-scrollable, .modal-fullscreen, [class*="modal-fullscreen-"], .modal-sm):has(> .modal-content > .modal-header.bg-primary > .modal-title):has(> .modal-content > .modal-body > form):has(> .modal-content > .modal-body > form > .modal-footer, > .modal-content > .modal-footer) > .modal-content > .modal-body > form > .modal-footer {
+    flex-wrap: wrap;
+    row-gap: .5rem;
+    padding-block: 12px;
+  }
+  #main-wrapper > .page-wrapper > .modal > .modal-dialog.modal-dialog-centered:not(.modal-dialog-scrollable, .modal-fullscreen, [class*="modal-fullscreen-"], .modal-sm):has(> .modal-content > .modal-header.bg-primary > .modal-title):has(> .modal-content > .modal-body > form):has(> .modal-content > .modal-body > form > .modal-footer, > .modal-content > .modal-footer) > .modal-content > .modal-footer {
+    border-bottom-left-radius: 7px;
+    border-bottom-right-radius: 7px;
+  }
+  @media (max-width: 767.98px) {
+    #main-wrapper > .page-wrapper > .modal:has(> .modal-dialog.modal-dialog-centered:not(.modal-dialog-scrollable, .modal-fullscreen, [class*="modal-fullscreen-"], .modal-sm) > .modal-content > .modal-header.bg-primary > .modal-title):has(> .modal-dialog.modal-dialog-centered:not(.modal-dialog-scrollable, .modal-fullscreen, [class*="modal-fullscreen-"], .modal-sm) > .modal-content > .modal-body > form):has(> .modal-dialog.modal-dialog-centered:not(.modal-dialog-scrollable, .modal-fullscreen, [class*="modal-fullscreen-"], .modal-sm) > .modal-content > .modal-body > form > .modal-footer, > .modal-dialog.modal-dialog-centered:not(.modal-dialog-scrollable, .modal-fullscreen, [class*="modal-fullscreen-"], .modal-sm) > .modal-content > .modal-footer).show {
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
+    }
+    #main-wrapper > .page-wrapper > .modal > .modal-dialog.modal-dialog-centered:not(.modal-dialog-scrollable, .modal-fullscreen, [class*="modal-fullscreen-"], .modal-sm):has(> .modal-content > .modal-header.bg-primary > .modal-title):has(> .modal-content > .modal-body > form):has(> .modal-content > .modal-body > form > .modal-footer, > .modal-content > .modal-footer) {
+      width: auto;
+      max-width: none;
+      margin: 8px;
+      min-height: calc(100% - 16px);
+    }
+    #main-wrapper > .page-wrapper > .modal > .modal-dialog.modal-dialog-centered:not(.modal-dialog-scrollable, .modal-fullscreen, [class*="modal-fullscreen-"], .modal-sm):has(> .modal-content > .modal-header.bg-primary > .modal-title):has(> .modal-content > .modal-body > form):has(> .modal-content > .modal-body > form > .modal-footer, > .modal-content > .modal-footer)::before {
+      content: none;
+    }
+    #main-wrapper > .page-wrapper > .modal > .modal-dialog.modal-dialog-centered:not(.modal-dialog-scrollable, .modal-fullscreen, [class*="modal-fullscreen-"], .modal-sm):has(> .modal-content > .modal-header.bg-primary > .modal-title):has(> .modal-content > .modal-body > form):has(> .modal-content > .modal-body > form > .modal-footer, > .modal-content > .modal-footer) > .modal-content > .modal-header {
+      padding: 10px 12px;
+    }
+    #main-wrapper > .page-wrapper > .modal > .modal-dialog.modal-dialog-centered:not(.modal-dialog-scrollable, .modal-fullscreen, [class*="modal-fullscreen-"], .modal-sm):has(> .modal-content > .modal-header.bg-primary > .modal-title):has(> .modal-content > .modal-body > form):has(> .modal-content > .modal-body > form > .modal-footer, > .modal-content > .modal-footer) > .modal-content > .modal-body {
+      padding: 12px;
+    }
+    #main-wrapper > .page-wrapper > .modal > .modal-dialog.modal-dialog-centered:not(.modal-dialog-scrollable, .modal-fullscreen, [class*="modal-fullscreen-"], .modal-sm):has(> .modal-content > .modal-header.bg-primary > .modal-title):has(> .modal-content > .modal-body > form):has(> .modal-content > .modal-body > form > .modal-footer, > .modal-content > .modal-footer) > .modal-content > .modal-footer,
+    #main-wrapper > .page-wrapper > .modal > .modal-dialog.modal-dialog-centered:not(.modal-dialog-scrollable, .modal-fullscreen, [class*="modal-fullscreen-"], .modal-sm):has(> .modal-content > .modal-header.bg-primary > .modal-title):has(> .modal-content > .modal-body > form):has(> .modal-content > .modal-body > form > .modal-footer, > .modal-content > .modal-footer) > .modal-content > .modal-body > form > .modal-footer {
+      padding-block: 10px;
+    }
+    #main-wrapper > .page-wrapper > .modal > .modal-dialog.modal-dialog-centered:not(.modal-dialog-scrollable, .modal-fullscreen, [class*="modal-fullscreen-"], .modal-sm):has(> .modal-content > .modal-header.bg-primary > .modal-title):has(> .modal-content > .modal-body > form):has(> .modal-content > .modal-body > form > .modal-footer, > .modal-content > .modal-footer) > .modal-content > .modal-footer > .btn:not(.btn-lg, .btn-link, .dropdown-toggle, .dropdown-toggle-split),
+    #main-wrapper > .page-wrapper > .modal > .modal-dialog.modal-dialog-centered:not(.modal-dialog-scrollable, .modal-fullscreen, [class*="modal-fullscreen-"], .modal-sm):has(> .modal-content > .modal-header.bg-primary > .modal-title):has(> .modal-content > .modal-body > form):has(> .modal-content > .modal-body > form > .modal-footer, > .modal-content > .modal-footer) > .modal-content > .modal-body > form > .modal-footer > .btn:not(.btn-lg, .btn-link, .dropdown-toggle, .dropdown-toggle-split) {
+      min-width: 0;
+      white-space: normal;
+      overflow-wrap: break-word;
+      flex: 0 1 auto;
+    }
+  }
+  @media (max-width: 767.98px), (pointer: coarse) {
+    #main-wrapper > .page-wrapper > .modal > .modal-dialog.modal-dialog-centered:not(.modal-dialog-scrollable, .modal-fullscreen, [class*="modal-fullscreen-"], .modal-sm):has(> .modal-content > .modal-header.bg-primary > .modal-title):has(> .modal-content > .modal-body > form):has(> .modal-content > .modal-body > form > .modal-footer, > .modal-content > .modal-footer) > .modal-content > .modal-header > :is(.btn-close, .close) {
+      min-width: 44px;
+      min-height: 44px;
+    }
+  }
+}
+
+/* PN-ADM.06.1.R1 | Hotfix icono de cierre.
+   La plantilla usa botones vacios de Bootstrap 5 con CSS de un tema anterior.
+   Dibuja la X con dos trazos CSS: no depende de SVG, fuentes ni filtros.
+   Solo botones btn-close de modales estandar ADM.06; no toca eventos. */
+@supports selector(.modal-dialog:has(> .modal-content)) {
+  #main-wrapper > .page-wrapper > .modal > .modal-dialog.modal-dialog-centered:not(.modal-dialog-scrollable, .modal-fullscreen, [class*="modal-fullscreen-"], .modal-sm):has(> .modal-content > .modal-header.bg-primary > .modal-title):has(> .modal-content > .modal-body > form):has(> .modal-content > .modal-body > form > .modal-footer, > .modal-content > .modal-footer) > .modal-content > .modal-header > button.btn-close[data-bs-dismiss="modal"] {
+    box-sizing: border-box;
+    position: relative;
+    display: inline-block;
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    min-height: 32px;
+    margin: 0;
+    padding: 0;
+    border: 0 !important;
+    border-radius: 5px;
+    background: transparent !important;
+    box-shadow: none;
+    -webkit-appearance: none;
+    appearance: none;
+    -webkit-filter: none !important;
+    filter: none !important;
+    color: #fff !important;
+    opacity: 1;
+    cursor: pointer;
+  }
+  #main-wrapper > .page-wrapper > .modal > .modal-dialog.modal-dialog-centered:not(.modal-dialog-scrollable, .modal-fullscreen, [class*="modal-fullscreen-"], .modal-sm):has(> .modal-content > .modal-header.bg-primary > .modal-title):has(> .modal-content > .modal-body > form):has(> .modal-content > .modal-body > form > .modal-footer, > .modal-content > .modal-footer) > .modal-content > .modal-header > button.btn-close[data-bs-dismiss="modal"]::before,
+  #main-wrapper > .page-wrapper > .modal > .modal-dialog.modal-dialog-centered:not(.modal-dialog-scrollable, .modal-fullscreen, [class*="modal-fullscreen-"], .modal-sm):has(> .modal-content > .modal-header.bg-primary > .modal-title):has(> .modal-content > .modal-body > form):has(> .modal-content > .modal-body > form > .modal-footer, > .modal-content > .modal-footer) > .modal-content > .modal-header > button.btn-close[data-bs-dismiss="modal"]::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 18px;
+    height: 0;
+    border-top: 2px solid currentColor;
+    background: none;
+    pointer-events: none;
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+  #main-wrapper > .page-wrapper > .modal > .modal-dialog.modal-dialog-centered:not(.modal-dialog-scrollable, .modal-fullscreen, [class*="modal-fullscreen-"], .modal-sm):has(> .modal-content > .modal-header.bg-primary > .modal-title):has(> .modal-content > .modal-body > form):has(> .modal-content > .modal-body > form > .modal-footer, > .modal-content > .modal-footer) > .modal-content > .modal-header > button.btn-close[data-bs-dismiss="modal"]::after {
+    transform: translate(-50%, -50%) rotate(-45deg);
+  }
+  #main-wrapper > .page-wrapper > .modal > .modal-dialog.modal-dialog-centered:not(.modal-dialog-scrollable, .modal-fullscreen, [class*="modal-fullscreen-"], .modal-sm):has(> .modal-content > .modal-header.bg-primary > .modal-title):has(> .modal-content > .modal-body > form):has(> .modal-content > .modal-body > form > .modal-footer, > .modal-content > .modal-footer) > .modal-content > .modal-header > button.btn-close[data-bs-dismiss="modal"]:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+  #main-wrapper > .page-wrapper > .modal > .modal-dialog.modal-dialog-centered:not(.modal-dialog-scrollable, .modal-fullscreen, [class*="modal-fullscreen-"], .modal-sm):has(> .modal-content > .modal-header.bg-primary > .modal-title):has(> .modal-content > .modal-body > form):has(> .modal-content > .modal-body > form > .modal-footer, > .modal-content > .modal-footer) > .modal-content > .modal-header > button.btn-close[data-bs-dismiss="modal"]:disabled {
+    opacity: .55;
+    cursor: default;
+  }
+  @media (hover: hover) {
+    #main-wrapper > .page-wrapper > .modal > .modal-dialog.modal-dialog-centered:not(.modal-dialog-scrollable, .modal-fullscreen, [class*="modal-fullscreen-"], .modal-sm):has(> .modal-content > .modal-header.bg-primary > .modal-title):has(> .modal-content > .modal-body > form):has(> .modal-content > .modal-body > form > .modal-footer, > .modal-content > .modal-footer) > .modal-content > .modal-header > button.btn-close[data-bs-dismiss="modal"]:not(:disabled):hover { background: rgba(255,255,255,.16) !important; }
+  }
+  @media (max-width: 767.98px), (pointer: coarse) {
+    #main-wrapper > .page-wrapper > .modal > .modal-dialog.modal-dialog-centered:not(.modal-dialog-scrollable, .modal-fullscreen, [class*="modal-fullscreen-"], .modal-sm):has(> .modal-content > .modal-header.bg-primary > .modal-title):has(> .modal-content > .modal-body > form):has(> .modal-content > .modal-body > form > .modal-footer, > .modal-content > .modal-footer) > .modal-content > .modal-header > button.btn-close[data-bs-dismiss="modal"] {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+    }
+  }
+}
+
+/* PN-ADM.07.R1 | Menu, encabezado y pie administrativos.
+   Mantiene el breakpoint, alturas de 80px, anchos y estados de ADM.01.
+   Sin cambios de eventos, roles, colores corporativos ni submenus. */
+#main-wrapper[data-layout="vertical"] > .topbar .top-navbar .navbar-header .navbar-brand {
+  min-width: 0;
+  justify-content: center;
+}
+#main-wrapper[data-layout="vertical"] > .topbar .navbar-brand > a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  max-width: 100%;
+}
+#main-wrapper[data-layout="vertical"] > .topbar .navbar-brand .logo-icon {
+  min-width: 0;
+  max-width: 100%;
+  margin-right: 0;
+  line-height: 1;
+}
+#main-wrapper[data-layout="vertical"] > .topbar .navbar-brand .logo-icon > img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 58px;
+  object-fit: contain;
+  vertical-align: middle;
+}
+#main-wrapper[data-layout="vertical"] > .topbar #navbarSupportedContent .nav-link > img.rounded-circle {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  vertical-align: middle;
+}
+#main-wrapper[data-layout="vertical"] > .topbar #navbarSupportedContent .user-dd .dropdown-item {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  line-height: 1.35;
+  white-space: normal;
+}
+#main-wrapper[data-layout="vertical"] > .topbar #navbarSupportedContent .user-dd .dropdown-item > :is(i, svg) {
+  flex-shrink: 0;
+}
+/* Feather reemplaza i por svg: conservar el ancho de los iconos. */
+#main-wrapper[data-layout="vertical"] > .left-sidebar #sidebarnav .sidebar-link > :is(i, svg) {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  line-height: 20px;
+  margin-inline-end: 8px;
+}
+#main-wrapper[data-layout="vertical"] > .left-sidebar #sidebarnav .sidebar-link > .hide-menu {
+  min-width: 0;
+}
+/* El grupo seleccionado conserva el degradado original. Solo distinguir la hoja activa. */
+#main-wrapper[data-layout="vertical"] > .left-sidebar[data-sidebarbg="skin6"] #sidebarnav .first-level .sidebar-item.active > .sidebar-link.active:not(.has-arrow),
+#main-wrapper[data-layout="vertical"] > .left-sidebar[data-sidebarbg="skin6"] #sidebarnav .first-level .sidebar-item > .sidebar-link.active-link:not(.has-arrow) {
+  background-color: #edf0fc;
+  color: #1c2d41;
+  font-weight: 600;
+  opacity: 1;
+  border-radius: 0 6px 6px 0;
+  box-shadow: inset 3px 0 #5f76e8;
+}
+#main-wrapper[data-layout="vertical"] > .left-sidebar[data-sidebarbg="skin6"] #sidebarnav .first-level .sidebar-item.active > .sidebar-link.active:not(.has-arrow) > :is(i, svg),
+#main-wrapper[data-layout="vertical"] > .left-sidebar[data-sidebarbg="skin6"] #sidebarnav .first-level .sidebar-item > .sidebar-link.active-link:not(.has-arrow) > :is(i, svg) {
+  color: #1c2d41;
+}
+#main-wrapper[data-layout="vertical"] > .left-sidebar #sidebarnav .sidebar-link:focus-visible,
+#main-wrapper[data-layout="vertical"] > .topbar :is(.nav-toggler, .topbartoggler, .navbar-brand > a, #navbarSupportedContent .nav-link, .user-dd .dropdown-item):focus-visible {
+  outline: 2px solid #5f76e8;
+  outline-offset: -3px;
+}
+#main-wrapper[data-layout="vertical"] > .page-wrapper > footer.footer {
+  padding: 14px 16px;
+  font-size: .8125rem;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+}
+#main-wrapper[data-layout="vertical"] > .page-wrapper > footer.footer > p { margin: 0; }
+@media (min-width: 768px) {
+  /* Barra compacta de 65px; no cambiar el comportamiento hover ni el margen del modulo. */
+  #main-wrapper[data-layout="vertical"][data-sidebartype="mini-sidebar"] > .topbar .top-navbar .navbar-header:not(.expand-logo) .navbar-brand {
+    width: 100%;
+    padding-inline: 8px;
+  }
+  #main-wrapper[data-layout="vertical"][data-sidebartype="mini-sidebar"] > .left-sidebar:not(:hover) .sidebar-nav #sidebarnav .sidebar-link {
+    justify-content: center;
+    padding-inline: 0;
+  }
+  #main-wrapper[data-layout="vertical"][data-sidebartype="mini-sidebar"] > .left-sidebar:not(:hover) .sidebar-nav #sidebarnav .sidebar-link > :is(i, svg) {
+    margin-inline: 0;
+  }
+}
+@media (max-width: 767.98px) {
+  /* No cambiar 80px: ADM.01 usa esta altura para contenido y backdrop. */
+  #main-wrapper[data-layout="vertical"] > .topbar .top-navbar .navbar-header .navbar-brand {
+    flex: 1 1 0;
+    padding-inline: 4px;
+  }
+  #main-wrapper[data-layout="vertical"] > .topbar .navbar-brand .logo-icon > img { max-width: min(180px, 100%); }
+  #main-wrapper[data-layout="vertical"] > .topbar .navbar-header > :is(.nav-toggler, .topbartoggler) {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 44px;
+    width: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    line-height: 1;
+    touch-action: manipulation;
+  }
+  #main-wrapper[data-layout="vertical"] > .left-sidebar .sidebar-nav #sidebarnav .sidebar-link {
+    padding-inline-start: 16px;
+    padding-inline-end: 16px;
+  }
+  #main-wrapper[data-layout="vertical"] > .left-sidebar .sidebar-nav #sidebarnav .sidebar-link.has-arrow { padding-inline-end: 32px; }
+  #main-wrapper[data-layout="vertical"] > .left-sidebar .sidebar-nav #sidebarnav .first-level .sidebar-link { padding-inline-start: 24px; }
+  #main-wrapper[data-layout="vertical"] > .left-sidebar .sidebar-nav #sidebarnav .sidebar-link > :is(i, svg) { margin-inline-end: 8px; }
+  #main-wrapper[data-layout="vertical"] > .topbar #navbarSupportedContent .user-dd { min-width: 0; max-width: 100%; }
+  #main-wrapper[data-layout="vertical"] > .page-wrapper > footer.footer { padding: 12px 10px; }
+}
+
+/* PN-ADM.08.R1 | Alertas y notificaciones administrativas.
+   SweetAlert2 inyecta su CSS al cargar; usar selectores mas especificos.
+   No altera display, orden, z-index, timer, eventos, iconos ni validacion.
+   Colores inline de Swal.fire y botones sin buttonsStyling se conservan. */
+body .swal2-container > .swal2-popup:not(.swal2-toast) {
+  border-radius: 12px;
+  box-shadow: 0 8px 28px rgba(28,45,65,.18);
+  min-width: 0;
+}
+body .swal2-container > .swal2-popup:not(.swal2-toast) > .swal2-title {
+  font-size: 1.4rem;
+  line-height: 1.35;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+body .swal2-container > .swal2-popup:not(.swal2-toast) > .swal2-html-container {
+  font-size: 1rem;
+  line-height: 1.5;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+body .swal2-container > .swal2-popup:not(.swal2-toast) > .swal2-actions {
+  max-width: 100%;
+  gap: .25rem;
+}
+body .swal2-container > .swal2-popup:not(.swal2-toast) > .swal2-actions > .swal2-styled {
+  border-radius: 5px;
+  min-height: 40px;
+  max-width: 100%;
+  margin: .2rem;
+  padding: .55rem 1rem;
+  font-size: .9375rem;
+  line-height: 1.4;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* Sin !important: el color explicitamente elegido por cada modulo prevalece. */
+body .swal2-container > .swal2-popup > .swal2-actions > .swal2-styled.swal2-confirm { background-color: #5f76e8; }
+body .swal2-container > .swal2-popup > .swal2-actions > .swal2-styled.swal2-cancel { background-color: #6c757d; }
+/* Mantener el color de Denegar y los colores de estado originales de SweetAlert2. */
+body .swal2-container > .swal2-popup > .swal2-actions > .swal2-styled:focus-visible {
+  outline: 2px solid #1c2d41;
+  outline-offset: 3px;
+}
+body .swal2-container > .swal2-popup:not(.swal2-toast) > .swal2-close:focus-visible {
+  outline: 2px solid #1c2d41;
+  outline-offset: -2px;
+}
+/* Toasts: no modificar su grid, posiciones, animaciones, tiempos ni progreso. */
+body .swal2-container > .swal2-popup.swal2-toast {
+  border-radius: 8px;
+}
+body .swal2-container > .swal2-popup.swal2-toast > :is(.swal2-title,.swal2-html-container) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 767.98px), (pointer: coarse) {
+  body .swal2-container > .swal2-popup:not(.swal2-toast) > .swal2-actions > .swal2-styled {
+    min-height: 44px;
+  }
+  body .swal2-container > .swal2-popup:not(.swal2-toast) > .swal2-close {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  body .swal2-container > .swal2-popup:not(.swal2-toast) > :is(.swal2-input,.swal2-textarea,.swal2-select) {
+    font-size: 16px;
+  }
+}
+@media (max-width: 767.98px) {
+  body .swal2-container > .swal2-popup:not(.swal2-toast) > .swal2-title {
+    font-size: 1.25rem;
+    padding-inline: .75rem;
+  }
+  body .swal2-container > .swal2-popup:not(.swal2-toast) > .swal2-html-container {
+    margin-inline: .85rem;
+  }
+  body .swal2-container > .swal2-popup:not(.swal2-toast) > .swal2-actions {
+    margin-inline: .5rem;
+  }
+}
