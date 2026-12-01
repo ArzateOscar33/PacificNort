@@ -938,11 +938,8 @@
   const fotoFacturaId = document.getElementById("fotoModal_facturaId");
   const fotoLblDesc = document.getElementById("fotoModal_lblDescripcion");
 
-  // Instancia Bootstrap del mini-modal
-  let fotoModalInst = null;
-  if (fotoModalEl) {
-    fotoModalInst = new bootstrap.Modal(fotoModalEl);
-  }
+  // OPP.05.3.1: el catalogo se ejecuta antes del Bootstrap del footer.
+  // La instancia se obtiene solo al abrir el modal de fotos.
 
   // OPP.04.1: una URL temporal por posición, liberada al sustituir o cerrar.
   const oppFotoPreviews = new Map();
@@ -1029,7 +1026,8 @@
 
   // Abre el mini-modal cargando los datos del producto
   function abrirModalFotos(productoId, facturaId, descripcion, fotos) {
-    if (!fotoModalInst) return;
+    if (!fotoModalEl || !window.bootstrap || !window.bootstrap.Modal) return;
+    const fotoModalInst = window.bootstrap.Modal.getOrCreateInstance(fotoModalEl);
 
     if (fotoProductoId) fotoProductoId.value = String(productoId);
     if (fotoFacturaId) fotoFacturaId.value = String(facturaId);

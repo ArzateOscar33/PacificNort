@@ -28,3 +28,19 @@ RewriteRule ^(.*)$ index.php?url=$1 [QSA,L]
         </FilesMatch>
     </IfModule>
 </IfModule>
+
+# PacificNort - OPP.05.3.3 R1: cache de recursos estaticos del informe.
+# No se modifican PHP, HTML privado, AJAX, adjuntos ni reglas MVC.
+<IfModule mod_setenvif.c>
+    SetEnvIf Request_URI "(?:^|/)dist/css/(?:style\.min\.css|icons/themify-icons/fonts/themify\.woff)$" PN_OPP_STATIC=1
+    SetEnvIf Request_URI "(?:^|/)dist/js/(?:app-style-switcher|sidebarmenu|custom\.min)\.js$" PN_OPP_STATIC=1
+    SetEnvIf Request_URI "(?:^|/)Assets/Css/ModulosAdmin/opp-[a-z0-9-]+\.css$" PN_OPP_STATIC=1
+    SetEnvIf Request_URI "(?:^|/)Assets/Js/ModulosAdmin/(?:operaciones_por_partida/[a-zA-Z0-9_-]+\.js|librerias/(?:bootstrap\.bundle\.min|feather\.min)\.js|exportarTablas\.js)$" PN_OPP_STATIC=1
+    SetEnvIf Request_URI "(?:^|/)Assets/libs/(?:jquery/dist/jquery\.min\.js|popper\.js/dist/umd/popper\.min\.js|bootstrap/dist/js/bootstrap\.min\.js|perfect-scrollbar/dist/perfect-scrollbar\.jquery\.min\.js)$" PN_OPP_STATIC=1
+    SetEnvIf Request_URI "(?:^|/)Assets/img/logo-opp-0533\.webp$" PN_OPP_STATIC=1
+    <IfModule mod_headers.c>
+        <FilesMatch "\.(?:css|js|woff|webp)$">
+            Header set Cache-Control "public, max-age=300, must-revalidate" env=PN_OPP_STATIC
+        </FilesMatch>
+    </IfModule>
+</IfModule>

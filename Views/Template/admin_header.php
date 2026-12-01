@@ -17,9 +17,26 @@
     <?php if (empty($pnMFCompactAssets)): ?><link href="<?php echo BASE_URL; ?>Assets/extra-libs/jvector/jquery-jvectormap-2.0.2.css" rel="stylesheet" /><?php endif; ?>
     <!-- Custom CSS -->
     <!-- <script src="https://unpkg.com/feather-icons"></script>  -->
-    <script src="<?= BASE_URL ?>Assets/Js/ModulosAdmin/librerias/feather.min.js"></script>
+    <script src="<?= BASE_URL ?>Assets/Js/ModulosAdmin/librerias/feather.min.js"<?php if (!empty($pnOPPDeferFeather)): ?> defer<?php endif; ?>></script>
 
     <link href="<?php echo BASE_URL; ?>dist/css/style.min.css" rel="stylesheet">
+    <?php if (!empty($pnOPPStablePaint)): ?>
+        <style id="opp-stable-paint-inline">
+/* OPP.05.3.2 R1: evita que el footer entre en el viewport inicial
+   mientras el listado asincrono completa su altura. No fija la tabla,
+   no oculta elementos y deja que el contenido crezca normalmente. */
+@media (max-width: 767.98px) {
+  #opp-module-root {
+    min-height: 100vh;
+    min-height: 100svh;
+  }
+}
+/* Mantener la proporcion intrinseca; el ancho del tema sigue vigente. */
+#main-wrapper .navbar-brand .logo-icon > img.dark-logo.img-fluid {
+  height: auto;
+}
+        </style>
+    <?php endif; ?>
     <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
     <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
 
@@ -191,10 +208,10 @@
                         <a href="<?php echo BASE_URL . 'admin'; ?>">
                             <b class="logo-icon">
                                 <!-- Dark Logo icon -->
-                                <img src="<?php echo BASE_URL; ?>Assets/img/logo.PNG" alt="homepage"
-                                    class="dark-logo img-fluid" />
+                                <img src="<?php echo BASE_URL . (!empty($pnOPPStablePaint) ? "Assets/img/logo-opp-0533.webp" : "Assets/img/logo.PNG"); ?>" alt="homepage"
+                                    class="dark-logo img-fluid"<?php if (!empty($pnOPPStablePaint)): ?> width="365" height="170" fetchpriority="high"<?php endif; ?> />
                                 <!-- Light Logo icon -->
-                                <img src="<?php echo BASE_URL; ?>Assets/img/logo.PNG" alt="homepage"
+                                <img src="<?php echo BASE_URL . (!empty($pnOPPStablePaint) ? "Assets/img/logo-opp-0533.webp" : "Assets/img/logo.PNG"); ?>" alt="homepage"
                                     class="light-logo" />
                             </b>
                             <!--End Logo icon -->

@@ -1,0 +1,13 @@
+/* OPP.05.3.2 R1: evita que el footer entre en el viewport inicial
+   mientras el listado asincrono completa su altura. No fija la tabla,
+   no oculta elementos y deja que el contenido crezca normalmente. */
+@media (max-width: 767.98px) {
+  #opp-module-root {
+    min-height: 100vh;
+    min-height: 100svh;
+  }
+}
+/* Mantener la proporcion intrinseca; el ancho del tema sigue vigente. */
+#main-wrapper .navbar-brand .logo-icon > img.dark-logo.img-fluid {
+  height: auto;
+}

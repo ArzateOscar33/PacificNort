@@ -1,5 +1,9 @@
 <?php // OPP.02.2 R1: reutilizar el perfil ligero de la plantilla administrativa.
 $pnMFCompactAssets = true;
+// OPP.05.3.1: Feather no bloquea el parser en este modulo.
+$pnOPPDeferFeather = true;
+// OPP.05.3.2: prioridad del logo y reserva de espacio en la plantilla.
+$pnOPPStablePaint = true;
 include 'Views/Template/admin_header.php'; ?>
 
 <!-- OPP.03.1 R1: navegación local; se conservan las pestañas Bootstrap. -->
