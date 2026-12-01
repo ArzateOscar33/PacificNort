@@ -396,16 +396,24 @@
   // =========================================================
   // INIT
   // =========================================================
+  // OPP.02.1: cargar dependencias ANTES de crear la tabla temporal.
   function bindEvents() {
     const btnExcel = $(SELECTORS.btnExcel);
     const btnPDF = $(SELECTORS.btnPDF);
 
+    function requestExport(kind, action, event) {
+      if (!validateBeforeExport()) return;
+      const invoice = $(SELECTORS.hiddenInvoiceId)?.value;
+      window.PNOPPExport.run(kind, action, event.currentTarget,
+        () => $(SELECTORS.hiddenInvoiceId)?.value === invoice);
+    }
+
     if (btnExcel) {
-      btnExcel.addEventListener("click", exportExcel);
+      btnExcel.addEventListener("click", event => requestExport("xlsx", exportExcel, event));
     }
 
     if (btnPDF) {
-      btnPDF.addEventListener("click", exportPDF);
+      btnPDF.addEventListener("click", event => requestExport("pdf", exportPDF, event));
     }
   }
 

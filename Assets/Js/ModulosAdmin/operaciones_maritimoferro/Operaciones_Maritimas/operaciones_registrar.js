@@ -9,6 +9,59 @@ function getModalMF() {
   return bootstrap.Modal.getOrCreateInstance(modalElMF);
 }
 
+// MF.04.3 R1: bloqueo compartido entre alta y edicion, solo en este modal.
+window.PNMFOperationSave = (() => {
+  let active = null;
+  const busy = () => active !== null;
+  modalElMF?.addEventListener("hide.bs.modal", (event) => {
+    if (busy()) event.preventDefault();
+  });
+  function begin() {
+    if (busy() || !btnSaveMF) return null;
+    const button = btnSaveMF;
+    const original = Array.from(button.childNodes);
+    const wasDisabled = button.disabled;
+    const oldBusy = button.getAttribute("aria-busy");
+    const oldFormBusy = formOpMF?.getAttribute("aria-busy");
+    const token = {};
+    active = token;
+    button.disabled = true;
+    button.setAttribute("aria-busy", "true");
+    formOpMF?.setAttribute("aria-busy", "true");
+    button.textContent = "Guardando operación…";
+    const observer = new MutationObserver(() => {
+      if (active === token && !button.disabled) button.disabled = true;
+    });
+    observer.observe(button, { attributes: true, attributeFilter: ["disabled"] });
+    return () => {
+      if (active !== token) return false;
+      observer.disconnect();
+      active = null;
+      button.replaceChildren(...original);
+      button.disabled = wasDisabled;
+      if (oldBusy === null) button.removeAttribute("aria-busy");
+      else button.setAttribute("aria-busy", oldBusy);
+      if (oldFormBusy == null) formOpMF?.removeAttribute("aria-busy");
+      else formOpMF?.setAttribute("aria-busy", oldFormBusy);
+      return true;
+    };
+  }
+  function unknown() {
+    Swal?.fire("Resultado no confirmado", "No se recibió una confirmación válida. Consulta el listado o la bitácora antes de volver a guardar; el servidor podría haber procesado el cambio.", "warning");
+  }
+  return { begin, busy, unknown };
+})();
+
+let mfPreviewVersion = 0;
+let mfPreviewXHR = null;
+function mfCancelPreview() {
+  mfPreviewVersion++;
+  const old = mfPreviewXHR;
+  mfPreviewXHR = null;
+  if (old && old.readyState !== 4) old.abort();
+}
+modalElMF?.addEventListener("hidden.bs.modal", mfCancelPreview);
+
 // Campos base (MF)
 const inpBL_MF = document.getElementById("numeroBL_mf");
 const selSubtipoMF = document.getElementById("subtipoOperacion_mf");
@@ -156,6 +209,7 @@ function prefillNumeroPorSubtipoMF() {
     document.getElementById("formOperacionMaritimoFerro")?.dataset?.mode ===
       "edit" ||
     (document.getElementById("id_operacion_mf")?.value || "").trim() !== "";
+  mfCancelPreview();
   if (isEdit) return;
 
   const subtipoId = (selSubtipoMF?.value || "").trim();
@@ -169,7 +223,11 @@ function prefillNumeroPorSubtipoMF() {
     return;
   }
 
+  if (inpNumeroOp_MF) inpNumeroOp_MF.value = "";
+  setHelpFolio("Consultando folio preliminar…");
+  const version = mfPreviewVersion;
   const x = new XMLHttpRequest();
+  mfPreviewXHR = x;
   x.open(
     "GET",
     base_url +
@@ -179,6 +237,12 @@ function prefillNumeroPorSubtipoMF() {
   );
   x.onreadystatechange = function () {
     if (x.readyState !== 4) return;
+    if (version !== mfPreviewVersion || mfPreviewXHR !== x) return;
+    mfPreviewXHR = null;
+    if (formOpMF?.dataset?.mode === "edit" ||
+        (document.getElementById("id_operacion_mf")?.value || "").trim() !== "" ||
+        (selSubtipoMF?.value || "").trim() !== subtipoId ||
+        window.PNMFOperationSave.busy()) return;
     if (x.status !== 200) return;
     let d = {};
     try {
@@ -202,7 +266,7 @@ function prefillNumeroPorSubtipoMF() {
 // ===== Guardar (POST MF) =====
 function guardarOperacionMF() {
   return new Promise((resolve) => {
-    if (!formOpMF || !btnSaveMF) {
+    if (!formOpMF || !btnSaveMF || window.PNMFOperationSave.busy()) {
       resolve(false);
       return;
     }
@@ -351,32 +415,35 @@ function guardarOperacionMF() {
       fd.set("numero_operacion_mf", "");
     }
 
+    const finish = window.PNMFOperationSave.begin();
+    if (!finish) { resolve(false); return; }
+    mfCancelPreview();
     const x = new XMLHttpRequest();
-    x.open("POST", base_url + "Operaciones_maritimo_ferro/guardar", true);
+    try {
+      x.open("POST", base_url + "Operaciones_maritimo_ferro/guardar", true);
+    } catch (error) {
+      finish();
+      window.PNMFOperationSave.unknown();
+      resolve(false);
+      return;
+    }
     x.timeout = 20000;
 
-    x.onerror =
-      x.onabort =
-      x.ontimeout =
-        () => {
-          Swal?.fire(
-            "Error de red",
-            "No se pudo registrar la operación.",
-            "error",
-          );
-          resolve(false);
-        };
-
-    x.onreadystatechange = function () {
-      if (x.readyState !== 4) return;
+    x.onerror = x.onabort = x.ontimeout = () => {
+      if (!finish()) return;
+      window.PNMFOperationSave.unknown();
+      resolve(false);
+    };
+    x.onload = function () {
+      if (!finish()) return;
 
       let res = null;
       try {
         res = JSON.parse(x.responseText);
       } catch (e) {}
 
-      if (x.status !== 200 || !res) {
-        Swal?.fire("Error", "No se pudo registrar la operación.", "error");
+      if (x.status !== 200 || !res || !["success", "warning", "error"].includes(res.status)) {
+        window.PNMFOperationSave.unknown();
         resolve(false);
         return;
       }
@@ -452,7 +519,11 @@ function guardarOperacionMF() {
       resolve(false);
     };
 
-    x.send(fd);
+    try { x.send(fd); }
+    catch (error) {
+      if (finish()) window.PNMFOperationSave.unknown();
+      resolve(false);
+    }
   });
 }
 // ===== Wire-up MF =====
@@ -468,6 +539,7 @@ inpBL_MF?.addEventListener("blur", () => {
 document
   .getElementById("maritimo_ferro_btnNuevaOperacion")
   ?.addEventListener("click", () => {
+    mfCancelPreview();
     if (inpNumeroOp_MF) {
       inpNumeroOp_MF.value = "";
       inpNumeroOp_MF.setAttribute("placeholder", "Se generará automáticamente");
@@ -476,14 +548,6 @@ document
     setHelpFolio("Selecciona un subtipo para generar el folio");
     // ¡No llames prefill aquí si aún no hay subtipo seleccionado!
   });
-
-selSubtipoMF?.addEventListener("change", () => {
-  prefillNumeroPorSubtipoMF(); // aquí sí, porque ya hay valor
-});
-
-modalElMF?.addEventListener("shown.bs.modal", () => {
-  if (selSubtipoMF?.value) prefillNumeroPorSubtipoMF(); // solo si ya trae un valor
-});
 
 // Cuando cambie el subtipo en el modal MF, repite el folio preliminar si estás creando
 selSubtipoMF?.addEventListener("change", () => {

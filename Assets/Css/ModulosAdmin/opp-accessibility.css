@@ -1,0 +1,20 @@
+/* OPP.03.7 R1: foco visible y controles táctiles, sin cambiar la paleta. */
+#opp-module-root :is(a,button,input,select,textarea,[tabindex]):focus-visible {
+  outline:2px solid #1b2256!important;
+  outline-offset:2px;
+  box-shadow:0 0 0 2px #fff!important;
+}
+#opp-module-root :is(.modal-header,.card-header,.table-dark) :is(a,button,[tabindex]):focus-visible {
+  outline:2px solid #fff!important;
+  box-shadow:0 0 0 4px #1b2256!important;
+}
+#opp-module-root img.partidas-transito-preview-click:focus-visible {outline-offset:-3px;}
+@media (max-width:767.98px) {
+  #opp-module-root :is(.opp-columns-toggle,.opp-scroll-tools button,.opp-filters-toggle,#opp-facturas-filter-toggle) {min-height:44px;}
+  #opp-module-root :is(.btn-group-sm .btn, .btn-group .btn) {min-width:32px;min-height:32px;}
+  #opp-module-root .pagination .page-link {min-width:32px;min-height:32px;display:flex;align-items:center;justify-content:center;}
+  #opp-module-root .pagination {flex-wrap:wrap;}
+}
+@media (prefers-reduced-motion:reduce) {
+  #opp-module-root .tab-pane.fade,#opp-module-root .modal.fade,#opp-module-root .modal.fade .modal-dialog {transition:none!important;}
+}

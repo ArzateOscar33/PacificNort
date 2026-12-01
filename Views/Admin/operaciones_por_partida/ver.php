@@ -1,8 +1,25 @@
-<?php include 'Views/Template/admin_header.php'; ?>
+<?php // OPP.02.2 R1: reutilizar el perfil ligero de la plantilla administrativa.
+$pnMFCompactAssets = true;
+include 'Views/Template/admin_header.php'; ?>
 
-<div class="container mt-4 col-md-12">
+<!-- OPP.03.1 R1: navegación local; se conservan las pestañas Bootstrap. -->
+<link rel="stylesheet" href="<?= BASE_URL ?>Assets/Css/ModulosAdmin/opp-responsive-nav.css?v=opp031r3">
+<link rel="stylesheet" href="<?= BASE_URL ?>Assets/Css/ModulosAdmin/opp-responsive-filters.css?v=opp032r1">
+<link rel="stylesheet" href="<?= BASE_URL ?>Assets/Css/ModulosAdmin/opp-column-selector.css?v=opp033r1">
+<link rel="stylesheet" href="<?= BASE_URL ?>Assets/Css/ModulosAdmin/opp-table-layout.css?v=opp034r1">
+<link rel="stylesheet" href="<?= BASE_URL ?>Assets/Css/ModulosAdmin/opp-responsive-modals.css?v=opp035r2">
+<link rel="stylesheet" href="<?= BASE_URL ?>Assets/Css/ModulosAdmin/opp-responsive-media.css?v=opp036r1">
+<link rel="stylesheet" href="<?= BASE_URL ?>Assets/Css/ModulosAdmin/opp-accessibility.css?v=opp037r1">
+<script src="<?= BASE_URL ?>Assets/Js/ModulosAdmin/operaciones_por_partida/opp-accessibility.js?v=opp037r1" defer></script>
+<link rel="stylesheet" href="<?= BASE_URL ?>Assets/Css/ModulosAdmin/opp-visual-consistency.css?v=opp038r1">
+<div class="container mt-4 col-md-12" id="opp-module-root">
 
-  <ul class="nav nav-tabs" id="operacionTabs" role="tablist">
+  <div id="opp-module-nav">
+    <div id="opp-mobile-nav" hidden>
+      <label for="opp-section-select" class="form-label">Sección del módulo</label>
+      <select id="opp-section-select" class="form-select"></select>
+    </div>
+    <ul class="nav nav-tabs" id="operacionTabs" role="tablist" aria-label="Secciones de Operaciones por Partida">
 
     <li class="nav-item" role="presentation">
       <a class="nav-link active"
@@ -61,8 +78,14 @@
     </li>
 
   </ul>
+  </div>
 
-  <!-- IMPORTANTE: tab-content -->
+  <!-- OPP.02.3 R1: ciclo de vida de las consultas por pestana. -->
+  <script src="<?= BASE_URL ?>Assets/Js/ModulosAdmin/operaciones_por_partida/opp-tab-lifecycle.js?v=opp023r1"></script>
+
+  <!-- OPP.02.7: control de solicitudes GET por canal. -->
+  <script src="<?= BASE_URL ?>Assets/Js/ModulosAdmin/operaciones_por_partida/opp-request-latest.js?v=opp027r1"></script>
+
   <div class="tab-content pt-3" id="operacionTabsContent">
 
     <div class="tab-pane fade show active"
@@ -78,7 +101,12 @@
       id="registrar-envio"
       role="tabpanel"
       aria-labelledby="registrar-envio-tab">
-      <?php include 'tabs/envios.php'; ?>
+      <?php // OPP.02.4: conservar la cascada CSS original sin renderizar el formulario.
+      $pnOPPEnviosSoloEstilos = true;
+      include 'tabs/envios.php';
+      unset($pnOPPEnviosSoloEstilos); ?>
+      <div data-opp-envios-status role="status"></div>
+      <div data-opp-envios-content hidden inert></div>
     </div>
 
 
@@ -86,24 +114,37 @@
       id="eventos"
       role="tabpanel"
       aria-labelledby="eventos-tab">
-      <?php include 'tabs/eventos.php'; ?>
+      <?php // OPP.02.5: conservar la cascada CSS de Eventos.
+      $pnOPPEventosSoloEstilos = true;
+      include 'tabs/eventos.php';
+      unset($pnOPPEventosSoloEstilos); ?>
+      <div data-opp-eventos-status role="status"></div>
+      <div data-opp-eventos-content hidden inert></div>
     </div>
 
     <div class="tab-pane fade"
       id="documentos"
       role="tabpanel"
       aria-labelledby="documentos-tab">
-      <?php include 'tabs/documentos.php'; ?>
+      <?php // OPP.02.6: mantener la cascada CSS de Documentos.
+      $pnOPPDocumentosSoloEstilos = true;
+      include 'tabs/documentos.php';
+      unset($pnOPPDocumentosSoloEstilos); ?>
+      <div data-opp-documentos-status role="status"></div>
+      <div data-opp-documentos-content hidden inert></div>
     </div>
 
   </div>
 </div>
 
 
-<script src="<?= BASE_URL ?>Assets/Js/ModulosAdmin/librerias/xlsx.full.min.js"></script>
-<script src="<?= BASE_URL ?>Assets/Js/ModulosAdmin/librerias/jspdf.umd.min.js"></script>
-<script src="<?= BASE_URL ?>Assets/Js/ModulosAdmin/librerias/jspdf.plugin.autotable.min.js"></script>
+<!-- OPP.02.1: Excel y PDF se cargan al solicitar una exportación. -->
 <script src="<?= BASE_URL ?>Assets/Js/ModulosAdmin/exportarTablas.js"></script>
+<script src="<?= BASE_URL ?>Assets/Js/ModulosAdmin/operaciones_por_partida/opp-export-loader.js?v=opp021"></script>
 
 <?php include 'Views/Template/admin_footer.php'; ?>
-<script src="<?= BASE_URL ?>Assets/Js/ModulosAdmin/operaciones_por_partida/operaciones_partida_eventos_catalogo.js"></script>
+<script src="<?= BASE_URL ?>Assets/Js/ModulosAdmin/operaciones_por_partida/opp-panel-loader.js?v=opp041r1"></script>
+<script src="<?= BASE_URL ?>Assets/Js/ModulosAdmin/operaciones_por_partida/opp-responsive-nav.js?v=opp031r2"></script>
+<script src="<?= BASE_URL ?>Assets/Js/ModulosAdmin/operaciones_por_partida/opp-responsive-filters.js?v=opp032r1"></script>
+<script src="<?= BASE_URL ?>Assets/Js/ModulosAdmin/operaciones_por_partida/opp-column-selector.js?v=opp033r1"></script>
+<script src="<?= BASE_URL ?>Assets/Js/ModulosAdmin/operaciones_por_partida/opp-table-layout.js?v=opp034r1"></script>

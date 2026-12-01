@@ -1,0 +1,36 @@
+/* OPP.03.4 R1: tablas principales. Sin cambiar paleta, fuente ni modales. */
+#opp-module-root .opp-table-scroll {min-width:0;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+#opp-module-root .opp-table-scroll:focus-visible {outline:2px solid currentColor;outline-offset:-2px;}
+#opp-module-root .opp-table-toolbar {display:flex;align-items:center;flex-wrap:wrap;gap:.25rem;}
+#opp-module-root .opp-table-toolbar > .opp-columns-panel {flex:0 0 100%;width:100%;}
+#opp-module-root .opp-scroll-tools {display:flex;align-items:center;gap:.2rem;margin-inline-start:auto;}
+#opp-module-root .opp-scroll-tools[hidden] {display:none!important;}
+#opp-module-root .opp-scroll-tools button {min-width:36px;min-height:36px;padding:.15rem .45rem;line-height:1;}
+#opp-module-root .opp-scroll-position {font-size:.75rem;min-width:3ch;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums;}
+#opp-module-root .opp-table-footer {min-width:0;max-width:100%;}
+#opp-module-root .opp-table-footer .pagination {flex-wrap:wrap;}
+@media(max-width:991.98px){
+ #opp-module-root .opp-scroll-tools button {min-width:44px;min-height:44px;}
+ #opp-module-root .opp-table-scroll {overscroll-behavior-x:contain;}
+}
+@media(max-width:767.98px){
+ #opp-module-root .opp-table-scroll > table {width:max-content;min-width:100%;table-layout:auto;}
+ #opp-module-root .opp-table-scroll > table > :is(thead,tbody) > tr > :is(th,td) {padding:.35rem .4rem!important;line-height:1.3;white-space:normal;vertical-align:middle;overflow-wrap:anywhere;}
+ #opp-module-root .opp-table-scroll > table > thead > tr > th {width:auto!important;min-width:86px!important;max-width:160px;}
+ #opp-module-root .opp-table-scroll > table > tbody > tr > td:not([colspan]) {max-width:190px;}
+ #opp-module-root .opp-table-scroll > table .badge {white-space:normal;line-height:1.3;max-width:132px;}
+ #opp-module-root .opp-table-scroll > table .btn-group {flex-wrap:nowrap;white-space:nowrap;}
+ #opp-module-root #operaciones_partida_TablaFacturasExportar thead th:nth-child(3) {min-width:108px!important;}
+ #opp-module-root #operaciones_partida_TablaFacturasExportar thead th:nth-child(4) {min-width:110px!important;}
+ #opp-module-root #operaciones_partida_TablaFacturasExportar thead th:nth-child(5),
+ #opp-module-root #operaciones_partida_TablaFacturasExportar thead th:nth-child(7) {min-width:128px!important;}
+ #opp-module-root #partidas_transito_tablaEnvios thead th:nth-child(8),
+ #opp-module-root #partidas_transito_tablaEnvios thead th:nth-child(10),
+ #opp-module-root #partidas_docs_tabla thead th:nth-child(1),
+ #opp-module-root #partidas_docs_tabla thead th:nth-child(4) {min-width:150px!important;}
+ #opp-module-root #tablaEventosOpPartida thead th:nth-child(n+7),
+ #opp-module-root #tablaEventosOpPartida tbody td:nth-child(n+7) {width:128px!important;min-width:128px!important;max-width:none;white-space:nowrap;}
+ #opp-module-root #tablaEventosOpPartida .evfer-date-input {min-width:110px;font-size:16px;height:auto;min-height:36px;}
+ #opp-module-root .opp-table-footer {gap:.375rem;}
+ #opp-module-root .opp-table-footer nav {min-width:0;max-width:100%;}
+}

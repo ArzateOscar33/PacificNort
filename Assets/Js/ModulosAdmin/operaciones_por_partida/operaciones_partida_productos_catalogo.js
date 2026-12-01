@@ -439,6 +439,8 @@
   // CARGA PRODUCTOS
   // ==========================
   function cargarProductosFactura(facturaId) {
+    clearTimeout(debounce);
+    const ticket = window.PNOPPLatest.begin("productos");
     facturaIdActual = parseInt(facturaId, 10) || 0;
 
     if (inputFacturaHidden) inputFacturaHidden.value = String(facturaIdActual);
@@ -467,10 +469,11 @@
 
     const xhr = new XMLHttpRequest();
     xhrActual = xhr;
+    ticket.attach(xhr);
 
     xhr.open("GET", url, true);
     xhr.onreadystatechange = function () {
-      if (xhr.readyState !== 4) return;
+      if (xhr.readyState !== 4 || !ticket.current()) return;
 
       if (xhr.status >= 200 && xhr.status < 300) {
         let res;
@@ -607,6 +610,7 @@
   function bindModal() {
     if (pfBuscar) {
       pfBuscar.addEventListener("input", function () {
+        window.PNOPPLatest.cancel("productos");
         clearTimeout(debounce);
         debounce = setTimeout(function () {
           page = 1;
@@ -618,6 +622,8 @@
     // ✅ DESPUÉS
     if (modalEl) {
       modalEl.addEventListener("hidden.bs.modal", function () {
+        clearTimeout(debounce);
+        window.PNOPPLatest.cancel("productos");
         facturaEsEnvioSinRevision = false;
         if (pfBuscar) pfBuscar.value = "";
         facturaIdActual = 0;
@@ -938,6 +944,45 @@
     fotoModalInst = new bootstrap.Modal(fotoModalEl);
   }
 
+  // OPP.04.1: una URL temporal por posición, liberada al sustituir o cerrar.
+  const oppFotoPreviews = new Map();
+  let oppFotoSession = 0;
+  function oppLiberarFoto(orden) {
+    const url = oppFotoPreviews.get(orden);
+    if (url) {
+      oppFotoPreviews.delete(orden);
+      URL.revokeObjectURL(url);
+    }
+  }
+  function oppLimpiarFotos() {
+    oppFotoSession++;
+    for (let orden = 1; orden <= 3; orden++) {
+      const preview = document.getElementById("fotoPreview_" + orden);
+      if (preview) preview.replaceChildren();
+      oppLiberarFoto(orden);
+      const input = document.querySelector(`.fotoInput[data-orden="${orden}"]`);
+      if (input) input.value = "";
+    }
+  }
+  function oppPreviewFoto(file, orden) {
+    const preview = document.getElementById("fotoPreview_" + orden);
+    if (!preview) return null;
+    const url = URL.createObjectURL(file);
+    const img = document.createElement("img");
+    img.className = "img-fluid rounded";
+    img.alt = "Foto " + orden;
+    img.decoding = "async";
+    img.style.cssText = "max-height:130px;object-fit:contain;";
+    img.src = url;
+    preview.replaceChildren(img);
+    oppLiberarFoto(orden);
+    oppFotoPreviews.set(orden, url);
+    return url;
+  }
+  if (fotoModalEl) {
+    fotoModalEl.addEventListener("hidden.bs.modal", oppLimpiarFotos);
+  }
+
   // Renderiza los 3 slots con los datos de fotos que vienen del backend
   function renderFotoSlots(fotos) {
     for (let orden = 1; orden <= 3; orden++) {
@@ -958,6 +1003,7 @@
         <a href="${base_url}${esc(foto.ruta_archivo)}" target="_blank">
           <img src="${base_url}${esc(foto.ruta_archivo)}"
                alt="Foto ${orden}"
+               decoding="async"
                class="img-fluid rounded"
                style="max-height:130px;object-fit:contain;">
         </a>`;
@@ -989,6 +1035,7 @@
     if (fotoFacturaId) fotoFacturaId.value = String(facturaId);
     if (fotoLblDesc) fotoLblDesc.textContent = descripcion || "";
 
+    oppLimpiarFotos();
     renderFotoSlots(fotos);
     fotoModalInst.show();
   }
@@ -1030,16 +1077,8 @@
 
       const file = input.files[0];
 
-      // Preview local inmediato
-      const reader = new FileReader();
-      reader.onload = function (ev) {
-        const preview = document.getElementById("fotoPreview_" + orden);
-        if (preview) {
-          preview.innerHTML = `<img src="${ev.target.result}"
-          class="img-fluid rounded" style="max-height:130px;object-fit:contain;">`;
-        }
-      };
-      reader.readAsDataURL(file);
+      // Vista temporal sin convertir el archivo original a Base64.
+      const localPreview = oppPreviewFoto(file, orden);
 
       // Subir al servidor
       const fd = new FormData();
@@ -1056,19 +1095,22 @@
           "Error al subir",
           resp.res?.msg || "No se pudo subir la foto.",
         );
-        // Revertir preview
-        const preview = document.getElementById("fotoPreview_" + orden);
-        if (preview)
-          preview.innerHTML = `<i data-feather="image" style="width:48px;height:48px;color:#ccc;"></i>`;
-        if (window.feather) feather.replace();
+        // No sobrescribir la vista si el modal se cerró o cambió de foto.
+        if (localPreview && oppFotoPreviews.get(orden) === localPreview) {
+          const preview = document.getElementById("fotoPreview_" + orden);
+          if (preview)
+            preview.innerHTML = `<i data-feather="image" style="width:48px;height:48px;color:#ccc;"></i>`;
+          oppLiberarFoto(orden);
+          if (window.feather) feather.replace();
+        }
         return;
       }
 
-      // Actualizar botón eliminar con el nuevo id_foto
+      // Actualizar el botón solo si la vista todavía corresponde a esta subida.
       const btnEliminar = document.querySelector(
         `.fotoEliminarBtn[data-orden="${orden}"]`,
       );
-      if (btnEliminar) {
+      if (btnEliminar && localPreview && oppFotoPreviews.get(orden) === localPreview) {
         btnEliminar.dataset.idFoto = resp.res.id_foto;
         btnEliminar.classList.remove("d-none");
       }
@@ -1110,6 +1152,8 @@
       const productoId = parseInt(fotoProductoId?.value || "0", 10);
 
       if (idFoto <= 0) return;
+      const fotoSession = oppFotoSession;
+      const fotoUrlAnterior = oppFotoPreviews.get(orden);
 
       const ok = await swalConfirm(
         "Eliminar foto",
@@ -1131,13 +1175,16 @@
         return;
       }
 
-      // Limpiar slot
-      const preview = document.getElementById("fotoPreview_" + orden);
-      if (preview) {
-        preview.innerHTML = `<i data-feather="image" style="width:48px;height:48px;color:#ccc;"></i>`;
+      // Limpiar solo si continúa abierta la misma sesión y posición.
+      if (oppFotoSession === fotoSession && oppFotoPreviews.get(orden) === fotoUrlAnterior) {
+        const preview = document.getElementById("fotoPreview_" + orden);
+        if (preview) {
+          preview.innerHTML = `<i data-feather="image" style="width:48px;height:48px;color:#ccc;"></i>`;
+        }
+        oppLiberarFoto(orden);
+        btn.classList.add("d-none");
+        btn.dataset.idFoto = "";
       }
-      btn.classList.add("d-none");
-      btn.dataset.idFoto = "";
 
       // Actualizar data-fotos del tr
       const tr = pfTbody.querySelector(`tr[data-id="${productoId}"]`);

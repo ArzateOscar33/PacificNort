@@ -1,3 +1,4 @@
+<?php if (empty($data['opp_eventos_fragment'])): ?>
 <style>
     /* =========================================================
        EVENTOS OP. POR PARTIDA — TABLA TIPO EXCEL
@@ -212,6 +213,8 @@
         pointer-events: none;
     }
 </style>
+<?php endif;
+if (!empty($pnOPPEventosSoloEstilos)) return; ?>
 
 <div class="container py-4 col-md-12">
     <div class="card shadow-sm">
@@ -361,8 +364,10 @@
     </div>
 </div>
 
+<?php if (empty($data['opp_eventos_fragment'])): ?>
 <script>
     if (typeof feather !== 'undefined') {
         feather.replace();
     }
 </script>
+<?php endif; ?>

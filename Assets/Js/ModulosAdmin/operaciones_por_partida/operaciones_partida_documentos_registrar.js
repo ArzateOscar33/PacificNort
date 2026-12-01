@@ -6,7 +6,7 @@
     (typeof window.base_url !== "undefined" && window.base_url) ||
     (typeof window.BASE_URL !== "undefined" && window.BASE_URL) ||
     (typeof BASE_URL !== "undefined" && BASE_URL) ||
-    "";
+    new URL("../../../../", document.currentScript.src).href;
 
   // ===== Endpoints (Controller: Operaciones_por_partida) =====
   const ENDPOINT_TIPOS_DOC = "Operaciones_por_partida_documentos/listarTiposDocumentoOPP";
@@ -119,10 +119,8 @@
       return;
     }
 
-    // 2) fallback: disparar click en botón refrescar si tu catálogo lo escucha
-    if (btnRefrescar) {
-      btnRefrescar.click();
-    }
+    // OPP.02.6: no simular click; el propio boton escucha este evento.
+    console.warn("[OPP Documentos] Catalogo de documentos no inicializado.");
   }
 
   // ===== Cargar tipos de documento =====
@@ -316,18 +314,8 @@
     });
   }
 
-  // Refrescar (botón global)
-  if (btnRefrescar) {
-    btnRefrescar.addEventListener("click", function () {
-      const facturaId = getFacturaId();
-      if (facturaId <= 0) {
-        toastSwal("warning", "Factura", "Selecciona una factura para refrescar.");
-        return;
-      }
-      refrescarListadoDocumentos();
-    });
-  }
-
-  // Estado inicial
+  // OPP.02.6: el catalogo es el unico responsable del boton Refrescar.
+  // El registro usa su API para refrescar tras una carga exitosa.
   updateUploadControlsState();
+  window.PNOPPDocumentosRegistroReady = true;
 })();

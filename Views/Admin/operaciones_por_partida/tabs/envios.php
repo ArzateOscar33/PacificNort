@@ -1,3 +1,4 @@
+<?php if (empty($data['opp_envios_fragment'])): ?>
 <style>
     .modal-xxl-wide {
         max-width: min(1650px, calc(100vw - 2rem));
@@ -235,6 +236,8 @@
         border-radius: .5rem;
     }
 </style>
+<?php endif;
+if (!empty($pnOPPEnviosSoloEstilos)) return; ?>
 
 <div class="container py-4 col-md-12">
     <div class="card shadow-sm">
@@ -643,9 +646,11 @@
     </div>
 </div>
 
+<?php if (empty($data['opp_envios_fragment'])): ?>
 <script>
     feather.replace();
 </script>
 
-<script src="<?= BASE_URL ?>Assets/Js/ModulosAdmin/operaciones_por_partida/operaciones_partida_envios_catalogo.js"></script>
-<script src="<?= BASE_URL ?>Assets/Js/ModulosAdmin/operaciones_por_partida/operaciones_partida_envios_registrar.js"></script>
+<script src="<?= BASE_URL ?>Assets/Js/ModulosAdmin/operaciones_por_partida/operaciones_partida_envios_catalogo.js?v=opp024r1"></script>
+<script src="<?= BASE_URL ?>Assets/Js/ModulosAdmin/operaciones_por_partida/operaciones_partida_envios_registrar.js?v=opp024r1"></script>
+<?php endif; ?>

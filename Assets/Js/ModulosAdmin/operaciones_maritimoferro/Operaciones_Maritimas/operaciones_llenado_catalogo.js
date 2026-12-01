@@ -406,6 +406,10 @@
       </td>
     `;
 
+      tr.querySelectorAll("td.mf-cell-editable").forEach(td => {
+        td.tabIndex = 0;
+        td.setAttribute("aria-keyshortcuts", "Enter F2");
+      });
       tablaBody.appendChild(tr);
     });
 
@@ -442,293 +446,276 @@
     return txt === "" ? "-" : escapeHtmlMF(txt);
   }
 
-  function guardarCeldaEditableMF(td, nuevoValor, textoMostrar = null) {
+  // MF.04.4 R1: edicion por celda, sin modificar endpoints ni polling.
+  const mfCellNames = {
+    descripcion_mercancia: "Mercancía", transportista_id: "Transportista",
+    estatus_id: "Estatus", isf: "ISF", cita_puerto: "Cita en puerto",
+    ubicacion_actual: "Ubicación actual", notas: "Observaciones"
+  };
+
+  const mfCellPending = new Set();
+  const mfCellKey = td => JSON.stringify([String(td.dataset.id || "").trim(), String(td.dataset.campo || "").trim()]);
+
+  function guardarCeldaEditableMF(td, nuevoValor, textoMostrar, original) {
     const idOperacion = String(td.dataset.id || "").trim();
     const campo = String(td.dataset.campo || "").trim();
-    const valorAnterior = td.dataset.value ?? "";
-    const htmlAnterior = td.innerHTML;
+    const key = mfCellKey(td);
+    if (td.classList.contains("mf-saving") || mfCellPending.has(key)) { td.innerHTML = original.html; return; }
+    if (!idOperacion || !campo) { td.innerHTML = original.html; return; }
 
-    if (!idOperacion || !campo) return;
-
-    const fd = new FormData();
-    fd.append("id_operacion", idOperacion);
-    fd.append("campo", campo);
-    fd.append("valor", nuevoValor ?? "");
-
+    let finalizado = false;
+    mfCellPending.add(key);
     td.classList.add("mf-saving");
+    td.setAttribute("aria-busy", "true");
+    td.innerHTML = renderValorEditableMF(campo, nuevoValor, textoMostrar);
 
-    const x = new XMLHttpRequest();
-    x.open(
-      "POST",
-      base_url + "Operaciones_maritimo_ferro/actualizar_celda",
-      true,
-    );
-
-    x.onerror =
-      x.onabort =
-      x.ontimeout =
-        function () {
-          td.classList.remove("mf-saving");
-          td.dataset.value = valorAnterior;
-          td.innerHTML = htmlAnterior;
-
-          Swal?.fire(
-            "Error de red",
-            "No se pudo actualizar la celda.",
-            "error",
-          );
-        };
-
-    x.onreadystatechange = function () {
-      if (x.readyState !== 4) return;
-
+    function restoreAttr(name, value) {
+      if (value === null) td.removeAttribute(name);
+      else td.setAttribute(name, value);
+    }
+    function terminar(tipo, res = null) {
+      if (finalizado) return;
+      finalizado = true;
+      if (tipo !== "success") {
+        td.dataset.value = original.value;
+        td.innerHTML = original.html;
+        restoreAttr("title", original.title);
+      } else {
+        const payload = res.data?.data || res.data || {};
+        // null es un valor confirmado (p.ej. sin transportista), no un fallback.
+        const valorFinal = Object.prototype.hasOwnProperty.call(payload, "valor")
+          ? payload.valor : nuevoValor;
+        const textoFinal = payload.texto ?? (valorFinal == null ? "-" : (textoMostrar ?? valorFinal));
+        td.dataset.value = String(valorFinal ?? "");
+        td.innerHTML = renderValorEditableMF(campo, valorFinal, textoFinal);
+        if (["ubicacion_actual", "notas", "descripcion_mercancia"].includes(campo)) {
+          td.setAttribute("title", String(textoFinal || ""));
+        }
+      }
+      mfCellPending.delete(key);
       td.classList.remove("mf-saving");
-
-      let res = {};
-      try {
-        res = JSON.parse(x.responseText || "{}");
-      } catch (e) {
-        res = {};
-      }
-
-      if (x.status !== 200 || res.status !== "success") {
-        td.dataset.value = valorAnterior;
-        td.innerHTML = htmlAnterior;
-
-        Swal?.fire(
-          "Error",
-          res.msg || "No se pudo actualizar la celda.",
-          "error",
-        );
-        return;
-      }
-
-      /*
-       * Según tu jsonOk(), la respuesta puede venir anidada:
-       * res.data.data.valor / res.data.data.texto
-       */
-      const payload = res.data?.data || res.data || {};
-      const valorFinal = payload.valor ?? nuevoValor ?? "";
-      const textoFinal = payload.texto ?? textoMostrar ?? valorFinal ?? "";
-
-      td.dataset.value = String(valorFinal ?? "");
-      td.innerHTML = renderValorEditableMF(campo, valorFinal, textoFinal);
-
-      if (
-        campo === "ubicacion_actual" ||
-        campo === "notas" ||
-        campo === "descripcion_mercancia"
-      ) {
-        td.setAttribute("title", String(textoFinal || ""));
-      }
-
-      /*
-       * Si cambia estatus, refrescamos porque también cambia el color del renglón.
-       */
-      if (campo === "estatus_id") {
+      restoreAttr("aria-busy", original.busy);
+      // Ante resultado incierto o una fila sustituida por una consulta manual,
+      // pedir lectura al coordinador; nunca repetir el POST.
+      if (tipo === "unknown" || !td.isConnected || (tipo === "success" && campo === "estatus_id")) {
         mfAuto.invalidate();
       }
-    };
+      if (tipo === "unknown") {
+        Swal?.fire({title:"Resultado no confirmado", text:"No se recibió una confirmación válida. Se restauró el último valor conocido y se solicitará una actualización del listado. Comprueba el dato antes de repetir el cambio.", icon:"warning"});
+      } else if (tipo === "rejected") {
+        Swal?.fire({title:res?.status === "warning" ? "Atención" : "Error", text:res?.msg || "No se pudo actualizar la celda.", icon:res?.status === "warning" ? "warning" : "error"});
+      }
+    }
 
-    x.send(fd);
+    try {
+      const fd = new FormData();
+      fd.append("id_operacion", idOperacion);
+      fd.append("campo", campo);
+      fd.append("valor", nuevoValor ?? "");
+      const x = new XMLHttpRequest();
+      x.open("POST", base_url + "Operaciones_maritimo_ferro/actualizar_celda", true);
+      x.timeout = 30000;
+      x.onerror = x.onabort = x.ontimeout = () => terminar("unknown");
+      x.onload = () => {
+        let res = null;
+        try { res = JSON.parse(x.responseText || "{}"); } catch (e) {}
+        if (x.status !== 200 || !res || !["success", "warning", "error"].includes(res.status)) {
+          terminar("unknown");
+        } else {
+          terminar(res.status === "success" ? "success" : "rejected", res);
+        }
+      };
+      x.send(fd);
+    } catch (e) { terminar("unknown"); }
   }
 
   function cerrarEdicionMF(td, htmlOriginal) {
     td.classList.remove("mf-editing");
     td.innerHTML = htmlOriginal;
-    celdaEditandoMF = null;
-    inlineEditandoMF = false;
+    if (celdaEditandoMF === td) {
+      celdaEditandoMF = null;
+      inlineEditandoMF = false;
+    }
   }
 
   function activarEdicionCeldaMF(td) {
-    if (!td || td.classList.contains("mf-editing")) return;
-
-    if (celdaEditandoMF && celdaEditandoMF !== td) {
-      return;
-    }
+    if (!td || !td.isConnected || td.classList.contains("mf-editing") || td.classList.contains("mf-saving")) return;
+    if (mfCellPending.has(mfCellKey(td))) return;
+    if (celdaEditandoMF && celdaEditandoMF !== td) return;
 
     celdaEditandoMF = td;
     inlineEditandoMF = true;
     mfAuto.beforeEdit();
-
     td.classList.add("mf-editing");
 
     const tipo = td.dataset.tipo || "text";
     const campo = td.dataset.campo || "";
     const valorActual = td.dataset.value ?? "";
-    const htmlOriginal = td.innerHTML;
-
+    const original = {value:valorActual, html:td.innerHTML, title:td.getAttribute("title"), busy:td.getAttribute("aria-busy")};
     let finalizado = false;
 
-    function cancelar() {
+    function enfocarCelda() { if (td.isConnected) td.focus({preventScroll:true}); }
+    function cancelar(focus = false) {
       if (finalizado) return;
       finalizado = true;
-      cerrarEdicionMF(td, htmlOriginal);
+      cerrarEdicionMF(td, original.html);
+      if (focus) enfocarCelda();
     }
-
-    function terminar(nuevoValor, textoMostrar = null) {
+    function terminar(nuevoValor, textoMostrar = null, focus = false) {
       if (finalizado) return;
       finalizado = true;
-
       td.classList.remove("mf-editing");
-      celdaEditandoMF = null;
-      inlineEditandoMF = false;
-
-      const valAnt = String(valorActual ?? "");
-      const valNvo = String(nuevoValor ?? "");
-
-      if (valAnt === valNvo) {
-        td.innerHTML = htmlOriginal;
-        return;
+      if (celdaEditandoMF === td) {
+        celdaEditandoMF = null;
+        inlineEditandoMF = false;
       }
-
-      td.innerHTML = renderValorEditableMF(campo, nuevoValor, textoMostrar);
-      guardarCeldaEditableMF(td, nuevoValor, textoMostrar);
+      // Una consulta manual pudo sustituir la fila mientras estaba abierta.
+      // No enviar una edicion que perdio su contexto DOM.
+      if (!td.isConnected) return;
+      if (String(valorActual ?? "") === String(nuevoValor ?? "")) {
+        td.innerHTML = original.html;
+      } else {
+        guardarCeldaEditableMF(td, nuevoValor, textoMostrar, original);
+      }
+      if (focus) enfocarCelda();
     }
 
+    // El ISF conserva su alternancia inmediata, igual que antes.
     if (tipo === "bool") {
       const nuevo = String(valorActual) === "1" ? "0" : "1";
-
-      td.classList.remove("mf-editing");
-      celdaEditandoMF = null;
-      inlineEditandoMF = false;
-
-      td.innerHTML = renderValorEditableMF(
-        campo,
-        nuevo,
-        nuevo === "1" ? "SI" : "NO",
-      );
-      guardarCeldaEditableMF(td, nuevo, nuevo === "1" ? "SI" : "NO");
+      terminar(nuevo, nuevo === "1" ? "SI" : "NO", false);
       return;
+    }
+
+    function montarEditor(input) {
+      input.setAttribute("aria-label", mfCellNames[campo] || "Editar celda");
+      td.innerHTML = "";
+      td.appendChild(input);
+      // En teclado se conserva Escape; el boton proporciona salida tactil.
+      const cancel = document.createElement("button");
+      cancel.type = "button";
+      cancel.className = "btn btn-sm btn-outline-secondary pn-mf-cell-cancel";
+      cancel.textContent = "Cancelar";
+      cancel.setAttribute("aria-label", "Cancelar edición de " + (mfCellNames[campo] || "celda"));
+      cancel.tabIndex = -1;
+      // Evitar que el blur del editor confirme antes de cancelar.
+      cancel.addEventListener("pointerdown", e => e.preventDefault());
+      cancel.addEventListener("mousedown", e => e.preventDefault());
+      cancel.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); cancelar(true); });
+      td.appendChild(cancel);
+      input.focus();
+      return cancel;
+    }
+    function teclas(e, confirmar) {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); cancelar(true); }
+      else if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); e.stopPropagation(); confirmar(true); }
     }
 
     if (tipo === "select-estatus" || tipo === "select-transportista") {
       const select = document.createElement("select");
       select.className = "form-control form-control-sm";
-
       if (tipo === "select-transportista") {
         const optVacio = document.createElement("option");
         optVacio.value = "";
         optVacio.textContent = "SIN TRANSPORTISTA";
         select.appendChild(optVacio);
       }
-
-      obtenerCatalogoEditableMF(tipo).forEach((row) => {
+      obtenerCatalogoEditableMF(tipo).forEach(row => {
         const opt = document.createElement("option");
         opt.value = String(row.id ?? "");
         opt.textContent = String(row.nombre ?? "");
         select.appendChild(opt);
       });
-
       select.value = String(valorActual || "");
-
-      td.innerHTML = "";
-      td.appendChild(select);
-      select.focus();
-
-      select.addEventListener("change", () => {
+      const cancel = montarEditor(select);
+      const confirmar = (focus = false) => {
         const selected = select.options[select.selectedIndex];
-        terminar(select.value, selected ? selected.textContent : "-");
+        terminar(select.value, selected ? selected.textContent : "-", focus);
+      };
+      select.addEventListener("change", () => confirmar());
+      select.addEventListener("keydown", e => teclas(e, confirmar));
+      select.addEventListener("blur", e => {
+        if (e.relatedTarget === cancel) return;
+        setTimeout(() => { if (!finalizado) cancelar(); }, 120);
       });
-
-      select.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") {
-          e.preventDefault();
-          cancelar();
-        }
-
-        if (e.key === "Enter") {
-          e.preventDefault();
-          const selected = select.options[select.selectedIndex];
-          terminar(select.value, selected ? selected.textContent : "-");
-        }
-      });
-
-      select.addEventListener("blur", () => {
-        setTimeout(() => {
-          if (!finalizado) cancelar();
-        }, 120);
-      });
-
+      cancel.addEventListener("blur", () => { if (!finalizado) cancelar(); });
       return;
     }
 
+    const input = document.createElement(tipo === "textarea" ? "textarea" : "input");
     if (tipo === "date") {
-      const input = document.createElement("input");
       input.type = "date";
       input.className = "form-control form-control-sm";
-      input.value = String(valorActual || "").slice(0, 10);
-
-      td.innerHTML = "";
-      td.appendChild(input);
-      input.focus();
-
-      input.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") {
-          e.preventDefault();
-          cancelar();
-        }
-
-        if (e.key === "Enter") {
-          e.preventDefault();
-          terminar(input.value, input.value || "-");
-        }
-      });
-
-      input.addEventListener("blur", () => {
-        terminar(input.value, input.value || "-");
-      });
-
-      return;
-    }
-
-    const input = document.createElement(
-      tipo === "textarea" ? "textarea" : "input",
-    );
-    input.className = "form-control form-control-sm input-uppercase";
-
-    if (tipo === "textarea") {
-      input.rows = 2;
+      input.value = String(valorActual || "").slice(0,10);
     } else {
-      input.type = "text";
+      input.className = "form-control form-control-sm input-uppercase";
+      if (tipo === "textarea") input.rows = 2;
+      else input.type = "text";
+      input.value = String(valorActual || "");
     }
-
-    input.value = String(valorActual || "");
-
-    td.innerHTML = "";
-    td.appendChild(input);
-    input.focus();
-    input.select?.();
-
-    input.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        cancelar();
-      }
-
-      if (e.key === "Enter" && !e.shiftKey) {
-        e.preventDefault();
-        const val = String(input.value || "")
-          .trim()
-          .toUpperCase();
-        terminar(val, val || "-");
-      }
-    });
-
-    input.addEventListener("blur", () => {
-      const val = String(input.value || "")
-        .trim()
-        .toUpperCase();
-      terminar(val, val || "-");
-    });
+    const cancel = montarEditor(input);
+    if (tipo !== "date") input.select?.();
+    const confirmar = (focus = false) => {
+      const val = tipo === "date" ? input.value : String(input.value || "").trim().toUpperCase();
+      terminar(val, val || "-", focus);
+    };
+    input.addEventListener("keydown", e => teclas(e, confirmar));
+    input.addEventListener("blur", e => { if (e.relatedTarget !== cancel) confirmar(); });
+    cancel.addEventListener("blur", () => { if (!finalizado) cancelar(); });
   }
 
-  tablaBody?.addEventListener("dblclick", (e) => {
+  // Doble clic original + Enter/F2. No activar desde controles internos.
+  let mfLastTouchEdit = null;
+  let mfTouchDown = null;
+  let mfTouchTap = null;
+  function mfCellTarget(e) {
+    if (e.target.closest("input,select,textarea,button,a")) return null;
     const td = e.target.closest(".mf-cell-editable");
+    return td && tablaBody.contains(td) ? td : null;
+  }
+  tablaBody?.addEventListener("dblclick", e => {
+    const td = mfCellTarget(e);
     if (!td) return;
-
+    if (mfLastTouchEdit?.td === td && Date.now() - mfLastTouchEdit.time < 700) return;
     activarEdicionCeldaMF(td);
   });
+  tablaBody?.addEventListener("keydown", e => {
+    if (e.defaultPrevented || e.repeat || e.isComposing || !["Enter", "F2"].includes(e.key)) return;
+    const td = mfCellTarget(e);
+    if (!td || e.target !== td) return;
+    e.preventDefault();
+    activarEdicionCeldaMF(td);
+  });
+  // Doble toque real, sin convertir un gesto de scroll en una edicion.
+  tablaBody?.addEventListener("pointerdown", e => {
+    if (e.pointerType !== "touch" || !e.isPrimary) return;
+    const td = mfCellTarget(e);
+    mfTouchDown = td ? {td, id:e.pointerId, x:e.clientX, y:e.clientY} : null;
+    if (!td) mfTouchTap = null;
+  }, {passive:true});
+  tablaBody?.addEventListener("pointercancel", () => { mfTouchDown = null; mfTouchTap = null; }, {passive:true});
+  tablaBody?.addEventListener("pointerup", e => {
+    if (e.pointerType !== "touch" || !e.isPrimary) return;
+    const down = mfTouchDown;
+    mfTouchDown = null;
+    const td = mfCellTarget(e);
+    if (!down || down.id !== e.pointerId || down.td !== td || Math.hypot(e.clientX-down.x,e.clientY-down.y)>12) { mfTouchTap = null; return; }
+    const now = Date.now();
+    if (mfTouchTap?.td === td && now-mfTouchTap.time <= 350 && Math.hypot(e.clientX-mfTouchTap.x,e.clientY-mfTouchTap.y)<=24) {
+      mfTouchTap = null;
+      mfLastTouchEdit = {td,time:now};
+      activarEdicionCeldaMF(td);
+    } else mfTouchTap = {td,time:now,x:e.clientX,y:e.clientY};
+  }, {passive:true});
+  // Si una consulta manual reemplaza el tbody sin blur, liberar el editor huérfano.
+  if (tablaBody) new MutationObserver(() => {
+    if (celdaEditandoMF && !celdaEditandoMF.isConnected) {
+      celdaEditandoMF = null;
+      inlineEditandoMF = false;
+      mfAuto.schedule();
+    }
+  }).observe(tablaBody, {childList:true});
   (function bindAsignacionesHover() {
     let lastKey = null;
 
@@ -871,8 +858,24 @@
   }
 
   // ===== Listar (usa tu endpoint MF) =====
+  // MF.04.2 R1: los errores de consulta no son resultados vacios.
+  function renderErrorListadoMF() {
+    if (tablaBody) {
+      tablaBody.innerHTML = '<tr><td colspan="24" class="text-center py-4"><span role="alert">No se pudo consultar el listado. Revisa tu conexion o sesion.</span> <button type="button" class="btn btn-sm btn-outline-secondary" data-mf-retry-listado>Reintentar</button></td></tr>';
+      tablaBody.querySelector("[data-mf-retry-listado]")?.addEventListener("click", () => listar());
+    }
+    if (ulPaginacion) ulPaginacion.replaceChildren();
+    if (metaResumen) metaResumen.textContent = "Consulta no disponible";
+  }
   function listar(silencioso = false, automatico = false) {
     if (automatico && !mfAuto.canStart()) return;
+    // Una consulta manual pendiente consumira el nuevo termino.
+    if (debounceId !== null) {
+      if (automatico) return;
+      clearTimeout(debounceId);
+      debounceId = null;
+      currentPage = 1;
+    }
     const params = new URLSearchParams();
     const subtipo = (selectSubtipo?.value || "").trim();
     const term = (inputBuscar?.value || "").trim();
@@ -926,7 +929,8 @@
     if (medida !== "")
       params.append("maritimo_ferro_filtroMedidaContenedor", medida);
     const isAll = String(perPage).toLowerCase() === "todos";
-    params.append("page", String(isAll ? 1 : currentPage));
+    const requestedPage = isAll ? 1 : currentPage;
+    params.append("page", String(requestedPage));
     params.append("perPage", String(perPage));
     if (isAll) currentPage = 1;
 
@@ -958,35 +962,51 @@
       if (automatico && !mfAuto.canRender()) { mfAuto.invalidate(); return; }
 
       if (x.status !== 200) {
-        console.error("listar_operaciones error:", x.responseText);
-        if (automatico) return; // conservar el ultimo listado valido
-        renderTabla([]);
-        renderPaginacion({ page: 1, total_pages: 1 });
-        renderResumen({ total: 0, page: 1, per_page: perPage, total_pages: 1 });
+        console.error("listar_operaciones error HTTP:", x.status);
+        if (!automatico) renderErrorListadoMF();
         return;
       }
 
-      let payload = {};
+      let payload;
       try {
         payload = JSON.parse(x.responseText);
       } catch (e) {
-        payload = {};
+        if (!automatico) renderErrorListadoMF();
+        return;
       }
-
-      // Este endpoint NO devuelve {status, meta}. Devuelve:
-      // { data, from, to, total, page, per_page, total_pages, pagination_html }
-      if (automatico && !Array.isArray(payload?.data)) return;
-      const rows = payload?.data || [];
+      const total = Number(payload?.total);
+      const page = Number(payload?.page);
+      const totalPages = Number(payload?.total_pages);
+      const pp = payload?.per_page;
+      if (!Array.isArray(payload?.data) || payload.total == null ||
+          !Number.isSafeInteger(total) || total < 0 ||
+          !Number.isSafeInteger(page) || page < 1 ||
+          !Number.isSafeInteger(totalPages) || totalPages < 1 ||
+          !(String(pp).toLowerCase() === "todos" || (Number.isSafeInteger(Number(pp)) && Number(pp) > 0))) {
+        if (!automatico) renderErrorListadoMF();
+        return;
+      }
+      const lastPage = total === 0 ? 1 : totalPages;
+      // Una baja o un cambio externo puede dejar la pagina solicitada fuera de rango.
+      // La correccion siempre disminuye la pagina solicitada; no hay bucle de reintentos iguales.
+      if (page > lastPage) {
+        if (lastPage >= requestedPage) {
+          if (!automatico) renderErrorListadoMF();
+          return;
+        }
+        currentPage = lastPage;
+        listar(silencioso, automatico);
+        return;
+      }
+      currentPage = page;
+      const rows = payload.data;
       renderTabla(rows);
-
-      const pp = payload.per_page ?? perPage;
-      const isAll = String(pp).toLowerCase() === "todos";
-
+      const all = String(pp).toLowerCase() === "todos";
       const meta = {
-        total: Number(payload.total || 0),
-        page: Number(payload.page || 1),
-        per_page: isAll ? "todos" : Number(pp || 10),
-        total_pages: isAll ? 1 : Number(payload.total_pages || 1),
+        total,
+        page,
+        per_page: all ? "todos" : Number(pp),
+        total_pages: all ? 1 : lastPage,
       };
       renderPaginacion(meta);
       renderResumen(meta);
@@ -1181,9 +1201,10 @@
       listar();
     });
   });
-  inputBuscar?.addEventListener("keyup", () => {
+  inputBuscar?.addEventListener("input", () => {
     clearTimeout(debounceId);
     debounceId = setTimeout(() => {
+      debounceId = null;
       currentPage = 1;
       listar();
     }, 250);
@@ -1903,7 +1924,9 @@
     cargarOperacionParaEditar(id);
   });
 
+  // MF.04.3 R1: bloqueo de POST compartido con registro.
   function guardarEdicionMF() {
+    if (window.PNMFOperationSave?.busy()) return;
     const modalEl = document.getElementById("modalMaritimoFerro");
     const form = document.getElementById("formOperacionMaritimoFerro");
     const id = parseInt(
@@ -2032,19 +2055,29 @@
     });
 
     // ✅ 5) Enviar
+    const finish = window.PNMFOperationSave.begin();
+    if (!finish) return;
     const x = new XMLHttpRequest();
-    x.open("POST", base_url + "Operaciones_maritimo_ferro/actualizar", true);
-
-    x.onreadystatechange = function () {
-      if (x.readyState !== 4) return;
+    try { x.open("POST", base_url + "Operaciones_maritimo_ferro/actualizar", true); }
+    catch (error) {
+      finish();
+      window.PNMFOperationSave.unknown();
+      return;
+    }
+    x.timeout = 30000;
+    x.onerror = x.onabort = x.ontimeout = () => {
+      if (finish()) window.PNMFOperationSave.unknown();
+    };
+    x.onload = function () {
+      if (!finish()) return;
 
       let res = null;
       try {
         res = JSON.parse(x.responseText || "{}");
       } catch (e) {}
 
-      if (!res || x.status !== 200) {
-        Swal?.fire("Error", "No se pudo actualizar.", "error");
+      if (!res || x.status !== 200 || !["success", "warning", "error"].includes(res.status)) {
+        window.PNMFOperationSave.unknown();
         return;
       }
 
@@ -2091,7 +2124,10 @@
       Swal?.fire("Error", res.msg || "No se pudo actualizar", "error");
     };
 
-    x.send(fd);
+    try { x.send(fd); }
+    catch (error) {
+      if (finish()) window.PNMFOperationSave.unknown();
+    }
   }
 
   // Habilitar/deshabilitar Guardar cuando cambian campos clave
@@ -2112,6 +2148,7 @@
 
   btnGuardarOp?.addEventListener("click", (e) => {
     e.preventDefault();
+    if (!window.PNMFOperationSave || window.PNMFOperationSave.busy()) return;
 
     // Validaciones básicas que ya tienes
     if (!validarBL()) {

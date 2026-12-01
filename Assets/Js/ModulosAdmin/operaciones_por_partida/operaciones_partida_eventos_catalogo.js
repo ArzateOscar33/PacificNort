@@ -84,13 +84,14 @@
   // =============================================================
   // Utilidades HTTP
   // =============================================================
-  function xhrGet(url, ok, err) {
+  function xhrGet(url, ok, err, ticket = null) {
     const http = new XMLHttpRequest();
+    if (ticket) ticket.attach(http);
     http.open("GET", url, true);
     http.setRequestHeader("X-Requested-With", "XMLHttpRequest");
 
     http.onreadystatechange = function () {
-      if (this.readyState !== 4) return;
+      if (this.readyState !== 4 || (ticket && !ticket.current())) return;
 
       if (this.status >= 200 && this.status < 300) {
         try {
@@ -590,6 +591,7 @@
   }
 
   function listar() {
+    const ticket = window.PNOPPLatest.begin("eventos");
     cancelarEdicionActiva(false);
 
     const url = `${URL_LISTAR}?${buildQueryString()}`;
@@ -631,6 +633,7 @@
         renderPagination(currentPage, 0, perPage);
         renderMeta(currentPage, 0, perPage);
       },
+      ticket,
     );
   }
 
@@ -648,7 +651,7 @@
 
   function getAllEditableCells() {
     return Array.from(
-      document.querySelectorAll("#tbodyEventosOpPartida .evfer-date-cell"),
+      document.querySelectorAll("#tbodyEventosOpPartida .evfer-date-cell:not(.opp-col-hidden)"),
     );
   }
 
@@ -1076,7 +1079,12 @@
     );
   }
 
-  init();
+  // OPP.02.3: columnas dinamicas y listado en la primera apertura.
+  if (window.PNOPPTabs) {
+    window.PNOPPTabs.onceShown("eventos", init);
+  } else {
+    init();
+  }
 })();
 
 // ===============================================================
@@ -1084,16 +1092,16 @@
 // ===============================================================
 document
   .getElementById("btnExportarExcelEventosLogisticosOpPartida")
-  ?.addEventListener("click", () => {
+  ?.addEventListener("click", (event) => {
     if (window.ExportarTablas) {
-      ExportarTablas.exportar({
+      window.PNOPPExport.run("xlsx", () => ExportarTablas.exportar({
         ref: "tablaEventosOpPartida",
         formato: "xlsx",
         nombre: "Eventos Operaciones por Partida.xlsx",
         columnasOcultas: [],
         soloVisibles: true,
         sheetName: "Eventos Op Partida",
-      });
+      }), event.currentTarget);
       return;
     }
 
@@ -1140,3 +1148,6 @@ document
       URL.revokeObjectURL(a.href);
     }, 1000);
   });
+
+// OPP.02.5: confirmar que el catalogo y exportacion se inicializaron.
+window.PNOPPEventosReady = true;

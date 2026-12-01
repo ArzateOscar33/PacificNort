@@ -127,7 +127,7 @@ $pnMFCompactAssets = true;
     <link rel="stylesheet" href="<?= BASE_URL ?>Assets/Css/ModulosAdmin/mf-column-selector.css?v=mf033">
     <link rel="stylesheet" href="<?= BASE_URL ?>Assets/Css/ModulosAdmin/mf-table-layout.css?v=mf035">
     <link rel="stylesheet" href="<?= BASE_URL ?>Assets/Css/ModulosAdmin/mf-responsive-modals.css?v=mf036">
-    <link rel="stylesheet" href="<?= BASE_URL ?>Assets/Css/ModulosAdmin/mf-accessibility.css?v=mf037">
+    <link rel="stylesheet" href="<?= BASE_URL ?>Assets/Css/ModulosAdmin/mf-accessibility.css?v=mf-estilos-r1">
     <div class="tab-content mt-3">
         <div class="tab-pane fade " id="resumen" role="tabpanel" aria-labelledby="resumen-tab">
             <!-- MF.02.4 D: contenido bajo demanda -->

@@ -1,0 +1,83 @@
+/* OPP.03.6 R1 — galerias y vistas previas, solo telefonos y tablets.
+   No altera archivos, carga de evidencias, eventos ni reglas de negocio. */
+@media (max-width: 991.98px) {
+  #modalFotosProducto #fotoModal_slots {
+    display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:.65rem; margin:0; --bs-gutter-x:0; --bs-gutter-y:0;
+    align-items:stretch;
+  }
+  #modalFotosProducto #fotoModal_slots > [id^="fotoSlot_"] {
+    width:auto; max-width:100%; min-width:0; margin:0; padding:0;
+  }
+  #modalFotosProducto #fotoModal_slots > [id^="fotoSlot_"] > .border {
+    display:flex; flex-direction:column; align-items:stretch;
+    height:100%; min-height:0!important; gap:.25rem;
+  }
+  #modalFotosProducto [id^="fotoPreview_"] {
+    display:flex; align-items:center; justify-content:center;
+    min-width:0; width:100%; aspect-ratio:4/3; min-height:0;
+  }
+  #modalFotosProducto [id^="fotoPreview_"] > a {
+    display:flex; align-items:center; justify-content:center;
+    width:100%; height:100%; min-width:0;
+  }
+  #modalFotosProducto [id^="fotoPreview_"] img {
+    display:block; width:100%; height:100%; max-height:100%!important;
+    object-fit:contain!important;
+  }
+  #modalFotosProducto [id^="fotoBtns_"] {margin-top:auto; min-width:0;}
+  #modalFotosProducto [id^="fotoBtns_"] .btn {
+    min-height:44px; display:inline-flex; align-items:center; justify-content:center;
+    gap:.25rem; white-space:normal; overflow-wrap:anywhere;
+  }
+  #modalFotosProducto [id^="fotoBtns_"] .btn.d-none {display:none!important;}
+  #modalFotosProducto #fotoModal_lblDescripcion {overflow-wrap:anywhere;}
+  #modalPartidasTransitoEnvio .partidas_transito_preview_grid {
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr)); gap:.6rem;
+  }
+  #modalPartidasTransitoEnvio .partidas_transito_preview_item {min-width:0; min-height:0;}
+  #modalPartidasTransitoEnvio .partidas_transito_preview_item img {
+    height:auto; aspect-ratio:4/3; width:100%; object-fit:contain;
+  }
+  #modalPartidasTransitoEnvio .partidas_transito_preview_remove {
+    width:44px; height:44px; z-index:1; font-size:1.35rem;
+  }
+  #modalPartidasTransitoEnvio .partidas_transito_preview_meta {
+    white-space:normal; overflow-wrap:anywhere; text-overflow:clip;
+  }
+  /* El dialogo de vista previa aprovecha la altura restante, incluso en horizontal. */
+  :is(#modalPartidasDocsPreview,#modalPartidasTransitoPreviewImagen) > .modal-dialog {
+    height:calc(100vh - 2 * var(--opp-modal-gap,12px));
+    height:calc(100dvh - 2 * var(--opp-modal-gap,12px));
+  }
+  :is(#modalPartidasDocsPreview,#modalPartidasTransitoPreviewImagen) > .modal-dialog > .modal-content {height:100%;}
+  #modalPartidasTransitoPreviewImagen .modal-body {
+    display:flex; align-items:center; justify-content:center; min-height:0;
+  }
+  #modalPartidasTransitoPreviewImagen #partidas_transito_previewImagenGrande {
+    display:block; width:100%; height:100%; max-height:100%; max-width:100%; object-fit:contain;
+  }
+  #modalPartidasDocsPreview .modal-body {display:flex; flex-direction:column; min-height:0;}
+  #modalPartidasDocsPreview .modal-body > .d-flex {flex:0 0 auto; gap:.4rem!important; margin-bottom:.5rem!important;}
+  #modalPartidasDocsPreview #partidas_docs_previewBtnDescargar {min-height:44px; white-space:normal;}
+  #modalPartidasDocsPreview #partidas_docs_previewWrap {
+    flex:1 0 180px; min-height:180px!important; min-width:0;
+    display:flex; flex-direction:column; overflow:auto!important;
+  }
+  #modalPartidasDocsPreview #partidas_docs_previewWrap > iframe {
+    display:block; flex:1 1 auto; height:100%!important; min-height:180px; width:100%!important;
+  }
+  #modalPartidasDocsPreview #partidas_docs_previewWrap > .d-flex {
+    flex:1 0 auto; min-height:0!important; height:auto!important;
+    padding:.35rem; width:100%; overflow-wrap:anywhere;
+  }
+  #modalPartidasDocsPreview #partidas_docs_previewWrap img {
+    display:block; width:100%; max-width:100%; height:auto; max-height:calc(100vh - 160px);
+    max-height:calc(100dvh - 160px); object-fit:contain;
+  }
+  #modalPartidasDocsPreview #partidas_docs_previewEmpty {flex:0 0 auto; margin-top:.5rem!important;}
+}
+@media (max-width:767.98px) {
+  #modalFotosProducto #fotoModal_slots {grid-template-columns:repeat(2,minmax(0,1fr));}
+  #modalPartidasTransitoEnvio .partidas_transito_preview_grid {grid-template-columns:repeat(2,minmax(0,1fr));}
+}

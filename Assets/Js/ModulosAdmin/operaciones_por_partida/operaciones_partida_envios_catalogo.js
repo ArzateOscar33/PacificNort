@@ -435,13 +435,16 @@
   }
 
   function cargarListado() {
+    clearTimeout(timerBusqueda);
+    const ticket = window.PNOPPLatest.begin("envios");
     mostrarCargando();
 
     const xhr = new XMLHttpRequest();
+    ticket.attach(xhr);
     xhr.open("GET", construirUrl(), true);
 
     xhr.onreadystatechange = function () {
-      if (xhr.readyState !== 4) return;
+      if (xhr.readyState !== 4 || !ticket.current()) return;
 
       if (xhr.status >= 200 && xhr.status < 300) {
         try {
@@ -1184,6 +1187,8 @@
 
           <img
             src="${escapar(src)}"
+            loading="lazy"
+            decoding="async"
             alt="${escapar(img.nombre_archivo || "Imagen")}"
             class="partidas-transito-preview-click"
             data-src="${escapar(src)}"
@@ -1212,6 +1217,7 @@
 
           <img
             src="${escapar(img.preview || "")}"
+            decoding="async"
             alt="${escapar(img.nombre || "Imagen nueva")}"
             class="partidas-transito-preview-click"
             data-src="${escapar(img.preview || "")}"
@@ -1749,6 +1755,7 @@
   function bindEventos() {
     if (filtroFerro) {
       filtroFerro.addEventListener("input", function () {
+        window.PNOPPLatest.cancel("envios");
         clearTimeout(timerBusqueda);
         timerBusqueda = setTimeout(recargarDesdePrimeraPagina, 300);
       });
@@ -1756,6 +1763,7 @@
 
     if (filtroFactura) {
       filtroFactura.addEventListener("input", function () {
+        window.PNOPPLatest.cancel("envios");
         clearTimeout(timerBusqueda);
         timerBusqueda = setTimeout(recargarDesdePrimeraPagina, 300);
       });
@@ -1878,7 +1886,7 @@
     if (modalPreviewImagen) {
       modalPreviewImagen.addEventListener("hidden.bs.modal", function () {
         if (imgPreviewGrande) {
-          imgPreviewGrande.src = "";
+          imgPreviewGrande.removeAttribute("src");
         }
       });
     }
@@ -1920,7 +1928,13 @@
   renderProductosFactura();
   renderDetalleSeleccionado();
   renderImagenesEnvio();
-  cargarListado();
+  // OPP.02.3: conservar el formulario y diferir solo el listado inicial.
+  if (window.PNOPPTabs) {
+    window.PNOPPTabs.onceShown("registrar-envio", cargarListado);
+  } else {
+    cargarListado();
+  }
+  window.PNOPPEnviosCatalogoReady = true;
 
   function normalizarEstatus(valor) {
     const v = String(valor || "")

@@ -1,22 +1,19 @@
-/* MF.03.7 — alcance exclusivo de la vista MF; no altera colores por estatus. */
-#mf-module-root #operacionTabs .nav-link { color:#414f9e; }
-#mf-module-root #operacionTabs .nav-link.active { color:#26344b; }
-#main-wrapper.pn-mf-mobile-shell .sidebar-nav #sidebarnav .sidebar-item > .sidebar-link { color:#475569!important; opacity:1; }
-#main-wrapper.pn-mf-mobile-shell .sidebar-nav #sidebarnav .sidebar-link .hide-menu { color:inherit!important; }
-#main-wrapper.pn-mf-mobile-shell .sidebar-nav #sidebarnav .sidebar-link :is(i,.feather-icon) { color:inherit!important; }
-#main-wrapper.pn-mf-mobile-shell .sidebar-nav #sidebarnav .sidebar-item.selected > .sidebar-link,
-#main-wrapper.pn-mf-mobile-shell .sidebar-nav #sidebarnav .sidebar-item.active-parent > .sidebar-link { background:#4a4caa!important; color:#fff!important; }
-#main-wrapper.pn-mf-mobile-shell .sidebar-nav #sidebarnav .first-level .sidebar-item.active > .sidebar-link { color:#26344b!important; }
-#main-wrapper.pn-mf-mobile-shell .footer.text-muted { color:#475569!important; }
-#mf-module-root .text-muted:not(.row-estatus-color .text-muted) { color:#526176!important; }
-#mf-module-root :is(.form-control,.form-select)::placeholder { color:#64748b; opacity:1; }
-#mf-module-root .form-label { color:#36445b; }
-#mf-operations-card .mf-table thead th { color:#344155; }
-#mf-module-root :is(.btn-outline-success,.btn-outline-warning):not(:disabled) { color:#166534; border-color:#166534; }
-#mf-module-root .btn-outline-warning:not(:disabled) { color:#92400e; border-color:#92400e; }
-#mf-module-root .btn-outline-success:not(:disabled):hover { background:#166534; color:#fff; }
-#mf-module-root .btn-outline-warning:not(:disabled):hover { background:#92400e; color:#fff; }
-#mf-module-root :is(.btn-success,.bg-success.text-white) { background-color:#087747!important; border-color:#087747; color:#fff!important; }
+/* MF.ESTILOS.R1 — recuperar la identidad visual de la plantilla PacificNort.
+   Los colores del menú, pestañas, textos y botones vuelven al tema compartido.
+   Solo se armonizan las cabeceras propias de Operaciones; no se modifica tbody. */
+#mf-operations-card > .card-header,
+:is(#modalMaritimoFerro,#modalAsignarFerroCaja,#modalTrasladosMf) .modal-header {
+  background-color:#5f76e8!important;
+  color:#fff!important;
+}
+/* Mismo encabezado que table-bordered-pacific, sin adoptar su border-collapse
+   ni su hover sobre tbody (la tabla MF conserva sticky y color por estatus). */
+#mf-operations-card .mf-table thead th,
+#mf-operations-card .mf-table thead th.sticky-col {
+  background-color:#dfe6ff!important;
+  color:#56627a!important;
+  border-color:#a8b5d6!important;
+}
 /* Botón de cierre independiente de las imágenes de fondo de Bootstrap. */
 :is(#modalMaritimoFerro,#modalAsignarFerroCaja,#modalTrasladosMf) .modal-header .btn-close {
   display:inline-flex; position:relative; align-items:center; justify-content:center; flex:0 0 44px;

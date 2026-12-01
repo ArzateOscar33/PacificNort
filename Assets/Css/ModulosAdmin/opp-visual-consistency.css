@@ -1,0 +1,26 @@
+/* OPP.03.8 R1: ajustes cromáticos locales, sin sustituir el tema administrativo. */
+/* Los tonos de texto se basan en la paleta de dist/css/style.min.css.
+   Se conservan las superficies, los tamaños y los estados de interacción. */
+#opp-module-root :is(.card-body,.modal-body,.modal-footer) .text-muted:not(.bg-dark *, .bg-primary *, .bg-success *, .bg-danger *, .bg-warning *, .bg-secondary *, .bg-info *, .text-white *) {
+  color:#586579 !important;
+}
+#opp-module-root :is(.card-header.bg-dark,.modal-header.bg-dark) .text-white-50 {
+  color:rgba(255,255,255,.85) !important;
+}
+#opp-module-root :is(.btn-outline-success,.btn-outline-warning,.btn-outline-danger,.btn-outline-primary):not(:hover):not(:active):not(.active):not(:disabled):not(.disabled) {
+  border-color:currentColor;
+}
+#opp-module-root .btn-outline-success:not(:hover):not(:active):not(.active):not(:disabled):not(.disabled) {color:#116c43;}
+#opp-module-root .btn-outline-warning:not(:hover):not(:active):not(.active):not(:disabled):not(.disabled) {color:#80500d;}
+#opp-module-root .btn-outline-danger:not(:hover):not(:active):not(.active):not(:disabled):not(.disabled) {color:#ac2440;}
+#opp-module-root .btn-outline-primary:not(:hover):not(:active):not(.active):not(:disabled):not(.disabled) {color:#354cbd;}
+/* Solo badges de datos sobre los fondos claros originales, no colores del menú. */
+#opp-module-root :is(#operaciones_partida_TablaFacturasExportar,#partidas_transito_tablaEnvios,#pf_tablaExportar) .badge:is(.bg-success,.bg-danger,.bg-warning).text-white,
+#opp-module-root #modalProductosFactura .badge:is(.bg-success,.bg-danger,.bg-warning).text-white {
+  color:#101820 !important;
+}
+/* Fondo verde original; texto oscuro también en hover, según paleta original. */
+#opp-module-root .btn-success:not(:disabled):not(.disabled):not(:active):not(.active),
+#opp-module-root .btn-outline-success:hover:not(:disabled):not(.disabled):not(:active):not(.active) {color:#101820;}
+/* SVG de Feather en las cabeceras: alineación, sin modificar tamaños. */
+#opp-module-root :is(.card-header,.modal-header) :is(h5,h6,.btn) > svg.feather {vertical-align:-.125em;}

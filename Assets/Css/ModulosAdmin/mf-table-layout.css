@@ -55,3 +55,30 @@ body.pn-mf-table-expanded { overflow:hidden !important; }
   #mf-operations-card .mf-table { --mf-col1-w:125px; --mf-col2-w:155px; }
 }
 #mf-operations-card #mf-table-layout-status:empty { display:none; }
+
+/* MF.04.4 R1: foco, cancelacion y estado de guardado de celdas. */
+#operaciones_mar_TablaExportar td.mf-cell-editable:focus-visible {
+  outline: 2px solid #172554;
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 4px #fff;
+}
+#operaciones_mar_TablaExportar td.mf-cell-editable.mf-saving::after {
+  content: "Guardando…";
+  display: block;
+  font-size: .72rem;
+  font-weight: 600;
+  color: inherit;
+}
+#operaciones_mar_TablaExportar td.mf-cell-editable .pn-mf-cell-cancel {
+  display: block;
+  margin: .3rem 0 0 auto;
+  color: #36445b;
+  background: #fff;
+  border-color: #64748b;
+  font-size: .75rem;
+}
+@media (pointer: coarse) {
+  #operaciones_mar_TablaExportar td.mf-cell-editable { touch-action: manipulation; }
+  #operaciones_mar_TablaExportar td.mf-cell-editable.mf-editing .form-control { font-size: 16px; }
+  #operaciones_mar_TablaExportar td.mf-cell-editable .pn-mf-cell-cancel { min-height: 44px; }
+}

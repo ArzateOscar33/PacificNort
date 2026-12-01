@@ -456,4 +456,6 @@
   }
 
   bindEventos();
+  // OPP.02.4: confirmar la inicializacion completa al cargador.
+  window.PNOPPEnviosRegistroReady = true;
 })();

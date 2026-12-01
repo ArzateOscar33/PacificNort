@@ -1,3 +1,4 @@
+<?php if (empty($pnOPPDocumentosSoloEstilos)): ?>
 <!-- ===================== VISTA (UPLOAD EN MODAL) ===================== -->
 <div class="container py-4 col-md-12">
   <div class="card shadow-sm">
@@ -222,6 +223,8 @@
   </div>
 </div>
 
+<?php endif; ?>
+<?php if (empty($data['opp_documentos_fragment'])): ?>
 <style>
   .modal-xxl-wide {
     max-width: min(1600px, calc(100vw - 2rem));
@@ -232,6 +235,9 @@
     cursor: pointer;
   }
 </style>
+<?php endif; ?>
 
-<script src="<?= BASE_URL ?>Assets/Js/ModulosAdmin/operaciones_por_partida/operaciones_partida_documentos_catalogo.js"></script>
-<script src="<?= BASE_URL ?>Assets/Js/ModulosAdmin/operaciones_por_partida/operaciones_partida_documentos_registrar.js"></script>
+<?php if (empty($pnOPPDocumentosSoloEstilos) && empty($data['opp_documentos_fragment'])): ?>
+<script src="<?= BASE_URL ?>Assets/Js/ModulosAdmin/operaciones_por_partida/operaciones_partida_documentos_catalogo.js?v=opp026r1"></script>
+<script src="<?= BASE_URL ?>Assets/Js/ModulosAdmin/operaciones_por_partida/operaciones_partida_documentos_registrar.js?v=opp026r1"></script>
+<?php endif; ?>

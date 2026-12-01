@@ -1,0 +1,135 @@
+/* OPP.03.1 R2: navegación y distribución móvil inicial. No modifica colores de tablas ni del menú. */
+#opp-mobile-nav, #opp-mobile-nav[hidden], #opp-sidebar-backdrop { display: none; }
+@media (max-width: 991.98px) {
+  #opp-module-root, #opp-module-nav, #opp-module-root > .tab-content,
+  #opp-module-root > .tab-content > .tab-pane { min-width: 0; max-width: 100%; }
+  #opp-module-nav #operacionTabs { flex-wrap: wrap; }
+  #opp-module-nav #operacionTabs .nav-link { white-space: normal; min-height: 44px; }
+  #opp-module-nav[data-opp-nav-ready="true"] #operacionTabs { display: none; }
+  #opp-module-nav[data-opp-nav-ready="true"] #opp-mobile-nav:not([hidden]) { display: block; }
+  #opp-mobile-nav label { display: block; font-weight: 600; margin-bottom: .35rem; }
+  #opp-section-select { width: 100%; min-height: 44px; font-size: 16px; }
+  #opp-section-select:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+}
+@media (max-width: 767.98px) {
+  #main-wrapper.pn-opp-mobile-shell .page-wrapper { margin-left: 0 !important; width: 100%; min-width: 0; max-width: 100%; }
+  #main-wrapper.pn-opp-mobile-shell .topbar .top-navbar .navbar-header { width: 100% !important; max-width: 100%; }
+  #main-wrapper.pn-opp-mobile-shell .topbar .top-navbar .navbar-collapse { margin-left: 0 !important; }
+  #main-wrapper.pn-opp-mobile-shell .left-sidebar { position: fixed; left: -260px !important; width: 260px !important; max-width: 90vw; visibility: hidden; pointer-events: none; z-index: 10; }
+  #main-wrapper.pn-opp-mobile-shell.show-sidebar .left-sidebar { left: 0 !important; visibility: visible; pointer-events: auto; }
+  #main-wrapper.pn-opp-mobile-shell.show-sidebar > #opp-sidebar-backdrop { display: block; position: fixed; inset: var(--opp-header-bottom, 80px) 0 0; z-index: 9; background: rgba(0, 0, 0, .32); border: 0; padding: 0; margin: 0; width: 100%; cursor: pointer; }
+  #opp-module-root { width: 100%; padding-left: 12px; padding-right: 12px; }
+}
+
+/* Solo el módulo y sus tarjetas de listado; no modifica los modales ni los colores. */
+#opp-facturas-filter-toggle { display: none; }
+@media (max-width: 991.98px) {
+  #opp-module-root { width: 100%; max-width: 100%; padding-inline: 10px; }
+  #opp-module-root #operacionTabsContent > .tab-pane > .container,
+  #opp-module-root #operacionTabsContent > .tab-pane > [data-opp-envios-content] > .container,
+  #opp-module-root #operacionTabsContent > .tab-pane > [data-opp-eventos-content] > .container,
+  #opp-module-root #operacionTabsContent > .tab-pane > [data-opp-documentos-content] > .container {
+    width: 100%; max-width: 100%; min-width: 0; padding: 0 !important;
+  }
+  #opp-module-root .card { min-width: 0; }
+  #opp-module-root .table-responsive, #opp-module-root .eventos-op-partida-wrapper { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  #opp-module-root #operacionTabsContent { padding-top: .75rem !important; }
+  #opp-module-root #opp-mobile-nav { margin: 0; }
+  #opp-section-select { display: block; padding: .5rem .75rem; box-sizing: border-box; }
+  #opp-facturas-filters { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem !important; align-items: center !important; }
+  #opp-facturas-filters > * { min-width: 0; }
+  #opp-facturas-filters #operaciones_partida_buscar { grid-column: 1; grid-row: 1; width: 100%; max-width: none !important; }
+  #opp-facturas-filters[data-opp-filter-ready="true"] #opp-facturas-filter-toggle { display: inline-block; grid-column: 2; grid-row: 1; white-space: nowrap; min-height: 44px; }
+  #opp-facturas-filters:not([data-opp-filter-ready="true"]) #operaciones_partida_buscar { grid-column: 1 / -1; }
+  #opp-facturas-filters #operaciones_partida_filtroXDock { grid-column: 1 / -1; width: 100%; max-width: none !important; }
+  #opp-facturas-filters #opp-facturas-dates { grid-column: 1 / -1; display: grid !important; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .35rem !important; }
+  #opp-facturas-dates > div { grid-column: 1 / -1; }
+  #opp-facturas-dates > input { min-width: 0; width: 100%; max-width: none !important; }
+  #opp-facturas-filters[data-opp-filter-ready="true"][data-opp-filter-open="false"] #operaciones_partida_filtroXDock,
+  #opp-facturas-filters[data-opp-filter-ready="true"][data-opp-filter-open="false"] #opp-facturas-dates { display: none !important; }
+  #opp-facturas-filters #opp-facturas-exports { grid-column: 1 / -1; width: 100%; max-width: none; padding: 0; display: flex; gap: .35rem; }
+  #opp-facturas-filters #opp-facturas-perpage { grid-column: 1 / -1; margin-left: 0 !important; flex-wrap: wrap; }
+  #opp-facturas-filters input, #opp-facturas-filters select { min-height: 40px; font-size: 16px; }
+  #opp-facturas-exports .btn { min-height: 36px; }
+  #opp-facturas-card > .card-header { flex-wrap: wrap; gap: .5rem; padding: .75rem; }
+  #opp-facturas-card > .card-header h5 { flex: 1 1 180px; font-size: 1rem; line-height: 1.4; }
+  #operaciones_partida_btnNuevaFactura { flex: 0 0 auto; min-height: 40px; }
+  #opp-facturas-card > .card-body { padding: .75rem; min-width: 0; }
+  #operaciones_partida_TablaFacturasExportar th, #operaciones_partida_TablaFacturasExportar td { white-space: nowrap; }
+}
+@media (max-width: 767.98px) {
+  #opp-module-root { margin-top: .75rem !important; padding-inline: 8px; }
+  #opp-facturas-card > .card-header { align-items: flex-start !important; }
+  #opp-facturas-card > .card-header h5 { flex-basis: 100%; }
+  #opp-facturas-card > .card-body { padding: .5rem; }
+  #opp-facturas-filters #operaciones_partida_buscar { min-width: 0; }
+}
+
+/* OPP.03.1 R3: compacto exclusivamente en teléfonos. Tablet y escritorio intactos. */
+@media (max-width: 767.98px) {
+  #opp-module-root { margin-top: .375rem !important; padding-inline: 4px; }
+  #opp-module-root #operacionTabsContent { padding-top: .375rem !important; }
+  /* La etiqueta sigue disponible para lectores de pantalla. */
+  #opp-module-root #opp-mobile-nav label {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+  }
+  #opp-section-select { min-height: 44px; margin: 0; }
+  #opp-facturas-card > .card-header {
+    flex-wrap: nowrap; align-items: center !important;
+    gap: .35rem; padding: .375rem .5rem;
+  }
+  #opp-facturas-card > .card-header h5 {
+    flex: 1 1 0; min-width: 0; font-size: .9rem; line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+  #operaciones_partida_btnNuevaFactura {
+    flex: 0 0 auto; min-height: 44px; padding: .25rem .4rem; white-space: nowrap;
+    font-size: .8rem;
+  }
+  #opp-facturas-card > .card-body { padding: .375rem; }
+  #opp-facturas-filters {
+    grid-template-columns: minmax(0,1fr) max-content;
+    gap: .25rem .375rem !important; margin-bottom: .375rem !important;
+  }
+  #opp-facturas-filters #operaciones_partida_buscar { min-height: 44px; padding-inline: .5rem; }
+  #opp-facturas-filters #opp-facturas-filter-toggle { justify-self: end; padding-inline: .4rem; }
+  #opp-facturas-filters #operaciones_partida_filtroXDock { grid-row: 2; }
+  #opp-facturas-filters #opp-facturas-dates { grid-row: 3; }
+  #opp-facturas-filters #opp-facturas-exports {
+    grid-column: 1; grid-row: 4; align-items: center; gap: .25rem;
+    width: auto; min-width: 0; flex-wrap: wrap;
+  }
+  #opp-facturas-filters #opp-facturas-perpage {
+    grid-column: 2; grid-row: 4; justify-self: end; flex-wrap: nowrap;
+    gap: .25rem !important; white-space: nowrap;
+  }
+  #opp-facturas-filters[data-opp-filter-ready="true"][data-opp-filter-open="false"] #opp-facturas-exports,
+  #opp-facturas-filters[data-opp-filter-ready="true"][data-opp-filter-open="false"] #opp-facturas-perpage { grid-row: 2; }
+  #opp-facturas-exports .btn { min-height: 44px; padding: .25rem .35rem; white-space: nowrap; }
+  #opp-facturas-perpage select { width: 70px !important; min-height: 44px; padding-inline: .25rem; }
+  #opp-facturas-perpage > span:last-child {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+  }
+  /* Misma tabla, sin ocultar columnas ni reducir el tamaño de letra. */
+  #operaciones_partida_TablaFacturasExportar th,
+  #operaciones_partida_TablaFacturasExportar td { padding: .45rem .4rem; line-height: 1.3; }
+  #operaciones_partida_TablaFacturasExportar thead th:nth-child(1),
+  #operaciones_partida_TablaFacturasExportar thead th:nth-child(2) {
+    width: auto !important; min-width: 76px;
+  }
+  #operaciones_partida_TablaFacturasExportar thead th:nth-child(3) {
+    width: auto !important; min-width: 120px; white-space: normal;
+  }
+  #operaciones_partida_TablaFacturasExportar tbody td:nth-child(3) .badge {
+    max-width: 132px; white-space: normal; line-height: 1.3;
+  }
+}
+/* Pantallas especialmente estrechas: preservar búsqueda y acciones sin desbordar. */
+@media (max-width: 359.98px) {
+  #opp-facturas-card > .card-header h5 { font-size: .85rem; }
+  #opp-facturas-exports .btn { padding-inline: .25rem; }
+  #opp-facturas-exports .btn svg, #opp-facturas-exports .btn i { display: none; }
+  #opp-facturas-filters #opp-facturas-filter-toggle { max-width: 126px; white-space: normal; }
+}

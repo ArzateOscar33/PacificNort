@@ -6,7 +6,7 @@
 </style>
 
 <div class="container py-4 col-md-12">
-  <div class="card shadow-sm">
+  <div class="card shadow-sm" id="opp-facturas-card">
 
     <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
       <h5 class="mb-0">
@@ -22,7 +22,8 @@
     <div class="card-body">
 
       <!-- Filtros -->
-      <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-3" id="opp-facturas-filters">
+        <button type="button" class="btn btn-outline-secondary" id="opp-facturas-filter-toggle" aria-expanded="false" aria-controls="operaciones_partida_filtroXDock opp-facturas-dates">Filtros</button>
 
         <select id="operaciones_partida_filtroXDock" name="operaciones_partida_filtroXDock" class="form-control"
           style="max-width:240px;">
@@ -39,7 +40,7 @@
         <input id="operaciones_partida_buscar" class="form-control" style="max-width:320px;"
           placeholder="Buscar por factura o proveedor" autocomplete="off">
 
-        <div class="col-md-2">
+        <div class="col-md-2" id="opp-facturas-exports">
           <button class="btn btn-sm btn-outline-success" id="operaciones_partida_ExportarExcel">
             <i data-feather="file-text" class="me-1"></i> Excel
           </button>
@@ -48,17 +49,17 @@
           </button>
         </div>
 
-        <div class="d-flex flex-wrap align-items-center gap-2">
+        <div class="d-flex flex-wrap align-items-center gap-2" id="opp-facturas-dates">
           <div class="d-flex align-items-center gap-2">
             <i data-feather="calendar"></i>
             <span class="small text-muted">Recibido:</span>
           </div>
 
-          <input type="date" id="operaciones_partida_fechaInicio" class="form-control" style="max-width: 165px;">
-          <input type="date" id="operaciones_partida_fechaFin" class="form-control" style="max-width: 165px;">
+          <input type="date" id="operaciones_partida_fechaInicio" aria-label="Fecha de recepción desde" class="form-control" style="max-width: 165px;">
+          <input type="date" id="operaciones_partida_fechaFin" aria-label="Fecha de recepción hasta" class="form-control" style="max-width: 165px;">
         </div>
 
-        <div class="ms-auto d-flex align-items-center gap-2">
+        <div class="ms-auto d-flex align-items-center gap-2" id="opp-facturas-perpage">
           <label for="operaciones_partida_perPage" class="mb-0 small text-muted">Mostrar</label>
           <select id="operaciones_partida_perPage" class="form-control" style="width: 90px;">
             <option value="10" selected>10</option>
@@ -564,44 +565,46 @@
 </div>
 <!-- /MINI-MODAL FOTOS -->
 <!--<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script> -->
-<script src="<?= BASE_URL ?>Assets/Js/ModulosAdmin/operaciones_por_partida/operaciones_partida_factura_catalogo.js"></script>
+<script src="<?= BASE_URL ?>Assets/Js/ModulosAdmin/operaciones_por_partida/operaciones_partida_factura_catalogo.js?v=opp027r1"></script>
 
 <script src="<?= BASE_URL ?>Assets/Js/ModulosAdmin/operaciones_por_partida/operaciones_partida_factura_registrar.js"></script>
-<script src="<?= BASE_URL ?>Assets/Js/ModulosAdmin/operaciones_por_partida/operaciones_partida_productos_catalogo.js"></script>
+<script src="<?= BASE_URL ?>Assets/Js/ModulosAdmin/operaciones_por_partida/operaciones_partida_productos_catalogo.js?v=opp041r1"></script>
 
 <script src="<?= BASE_URL ?>Assets/Js/ModulosAdmin/operaciones_por_partida/operaciones_partida_productos_registrar.js"></script>
-<script src="<?= BASE_URL ?>Assets/Js/ModulosAdmin/operaciones_por_partida/exportar_productos.js"></script>
+<script src="<?= BASE_URL ?>Assets/Js/ModulosAdmin/operaciones_por_partida/exportar_productos.js?v=opp021r1"></script>
 <script>
-  // Excel
-  document.getElementById('operaciones_partida_ExportarExcel')?.addEventListener('click', () => {
-    ExportarTablas.exportar({
-      ref: '#operaciones_partida_TablaFacturasExportar', // "#tablaEventos" o el elemento también funciona
+  // OPP.02.1 - Facturas: cargar solo las dependencias solicitadas.
+  document.getElementById('operaciones_partida_ExportarExcel')?.addEventListener('click', (event) => {
+    window.PNOPPExport.run('xlsx', () => ExportarTablas.exportar({
+      ref: '#operaciones_partida_TablaFacturasExportar',
       formato: 'xlsx',
       nombre: 'OperacionesPorPartida.xlsx',
-      columnasOcultas: [8], // oculta columna ID
+      columnasOcultas: [8],
       soloVisibles: true,
       sheetName: 'Operaciones por Partida'
-    });
+    }), event.currentTarget);
   });
 
-  // PDF
-  document.getElementById('operaciones_partida_ExportarPDF')?.addEventListener('click', () => {
-    ExportarTablas.exportar({
+  document.getElementById('operaciones_partida_ExportarPDF')?.addEventListener('click', (event) => {
+    window.PNOPPExport.run('pdf', () => ExportarTablas.exportar({
       ref: '#operaciones_partida_TablaFacturasExportar',
       formato: 'pdf',
       nombre: 'OperacionesPorPartida.pdf',
       titulo: 'Operaciones por Partida',
-      orientacion: 'landscape', // o 'portrait'
-      formatoPagina: 'letter', // o 'a4'
+      orientacion: 'landscape',
+      formatoPagina: 'letter',
       columnasOcultas: [8],
       soloVisibles: true
-    });
+    }), event.currentTarget);
   });
 </script>
 <script>
   document.addEventListener("input", function(e) {
     const el = e.target;
     if (!el || !el.classList.contains("form-control")) return;
+    // OPP.03.1 R2: solo texto libre, nunca select, fecha ni archivo.
+    if (!(el instanceof HTMLTextAreaElement) &&
+        !(el instanceof HTMLInputElement && ["text", "search"].includes(el.type))) return;
 
     const start = el.selectionStart;
     const end = el.selectionEnd;

@@ -7,7 +7,7 @@
     (typeof window.base_url !== "undefined" && window.base_url) ||
     (typeof window.BASE_URL !== "undefined" && window.BASE_URL) ||
     (typeof BASE_URL !== "undefined" && BASE_URL) ||
-    "";
+    new URL("../../../../", document.currentScript.src).href;
 
   // ===== Endpoints (Controller: Operaciones_por_partida) =====
   const ENDPOINT_SUGERIR_FACTURAS = "Operaciones_por_partida_documentos/sugerirFacturasDocs";
@@ -76,12 +76,13 @@
     return p.toString();
   };
 
-  const xhrGET = (url, onOk, onErr, abortRefSetter) => {
+  const xhrGET = (url, onOk, onErr, abortRefSetter, ticket = null) => {
     const x = new XMLHttpRequest();
+    if (ticket) ticket.attach(x);
     x.open("GET", url, true);
     x.setRequestHeader("Accept", "application/json");
     x.onreadystatechange = function () {
-      if (x.readyState !== 4) return;
+      if (x.readyState !== 4 || (ticket && !ticket.current())) return;
       if (x.status >= 200 && x.status < 300) {
         let json = null;
         try { json = JSON.parse(x.responseText); } catch (e) {}
@@ -164,6 +165,9 @@ const renderSuggest = (rows) => {
 
 
 const setSelectedFactura = (obj) => {
+  clearTimeout(debounceSuggest);
+  clearTimeout(debounceSearch);
+  window.PNOPPLatest.cancel("docs-suggest");
   selectedFactura = obj;
 
   const id = String(obj.id_factura || "");
@@ -180,6 +184,9 @@ const setSelectedFactura = (obj) => {
 
   // ===== Buscar facturas (autocomplete) =====
   const buscarFacturas = () => {
+    clearTimeout(debounceSuggest);
+    const ticket = window.PNOPPLatest.begin("docs-suggest");
+    window.PNOPPLatest.cancel("docs-list");
     const term = (inpFactura.value || "").trim();
     // si el usuario está escribiendo algo diferente, limpiar selección previa
     hidFactura.value = "";
@@ -207,7 +214,8 @@ const setSelectedFactura = (obj) => {
         if (window.feather) window.feather.replace();
       },
       () => renderSuggest([]),
-      (x) => (xhrSuggest = x)
+      (x) => (xhrSuggest = x),
+      ticket
     );
   };
 
@@ -296,10 +304,10 @@ const setSelectedFactura = (obj) => {
   };
 
   const loadDocumentos = () => {
+    clearTimeout(debounceSearch);
+    const ticket = window.PNOPPLatest.begin("docs-list");
     const facturaId = (hidFactura.value || "").trim();
     if (!facturaId) return;
-
-    if (xhrDocs) xhrDocs.abort();
 
     const term = (inpBuscar.value || "").trim();
     const url = base_url + ENDPOINT_LISTAR_DOCS + "?" + qs({ factura_id: facturaId, term });
@@ -322,7 +330,8 @@ const setSelectedFactura = (obj) => {
         renderDocs(currentDocs);
       },
       () => renderDocs([]),
-      (x) => (xhrDocs = x)
+      (x) => (xhrDocs = x),
+      ticket
     );
   };
 
@@ -389,7 +398,7 @@ const setSelectedFactura = (obj) => {
     } else if (isImg) {
       pvWrap.innerHTML = `
         <div class="d-flex justify-content-center align-items-center" style="min-height:60vh;">
-          <img src="${esc(urlFile)}" alt="${esc(nombre)}" class="img-fluid rounded border">
+          <img src="${esc(urlFile)}" decoding="async" alt="${esc(nombre)}" class="img-fluid rounded border">
         </div>`;
     } else {
       pvEmpty.classList.remove("d-none");
@@ -410,6 +419,14 @@ const setSelectedFactura = (obj) => {
   const bindEvents = () => {
     // Input factura: debounce de sugerencias
     inpFactura.addEventListener("input", () => {
+      window.PNOPPLatest.cancel("docs-suggest");
+      window.PNOPPLatest.cancel("docs-list");
+      clearTimeout(debounceSearch);
+      hidFactura.value = "";
+      selectedFactura = null;
+      setControlsEnabled(false);
+      hideSuggest();
+      renderDocs([]);
       clearTimeout(debounceSuggest);
       debounceSuggest = setTimeout(buscarFacturas, 250);
     });
@@ -438,6 +455,7 @@ const setSelectedFactura = (obj) => {
 
     // Buscar documentos: debounce (server-side term)
     inpBuscar.addEventListener("input", () => {
+      window.PNOPPLatest.cancel("docs-list");
       clearTimeout(debounceSearch);
       debounceSearch = setTimeout(loadDocumentos, 250);
     });
@@ -488,6 +506,11 @@ const setSelectedFactura = (obj) => {
 
     // Modal Preview: armar preview desde data-attrs del botón
     if (previewModal) {
+      // OPP.04.1: destruir el visor cuando ya no se utiliza.
+      previewModal.addEventListener("hidden.bs.modal", () => {
+        pvWrap.replaceChildren();
+        pvBtnDown.onclick = null;
+      });
       previewModal.addEventListener("show.bs.modal", (ev) => {
         const trigger = ev.relatedTarget;
         const tipo = trigger?.getAttribute("data-tipo") || "—";
@@ -522,11 +545,10 @@ const setSelectedFactura = (obj) => {
     bindEvents();
 
     if (window.feather) window.feather.replace();
+    // OPP.02.6: API de refresco sin volver a disparar el boton.
+    window.partidasDocsCatalogoRefrescar = loadDocumentos;
+    window.PNOPPDocumentosCatalogoReady = true;
   };
-
-  document.addEventListener("DOMContentLoaded", init);
-
-  const tbodyDocs = document.getElementById("partidas_docs_tbody");
 
 function eliminarDocumento(idDocumento) {
   if (!idDocumento || idDocumento <= 0) {
@@ -637,15 +659,12 @@ tbody.addEventListener("click", function (e) {
 });
 
 
-// Delegación de eventos
-if (tbodyDocs) {
-  tbodyDocs.addEventListener("click", function (e) {
-    const btn = e.target.closest(".partidas_docs_btnEliminar");
-    if (!btn) return;
-
-    const id = parseInt(btn.getAttribute("data-id") || "0", 10);
-    eliminarDocumento(id);
-  });
+// OPP.02.6: una sola delegacion de eliminacion (la anterior).
+// El fragmento ya existe antes de cargar este script dinamicamente.
+if (document.querySelector('[data-opp-documentos-content] #partidas_docs_tabla') || document.readyState !== "loading") {
+  init();
+} else {
+  document.addEventListener("DOMContentLoaded", init, { once: true });
 }
 
 })();

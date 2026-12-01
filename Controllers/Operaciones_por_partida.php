@@ -21,6 +21,30 @@ class Operaciones_por_partida extends Controller
 
     public function index()
     {
+        // OPP.02.6 R1: fragmentos de la misma ruta autenticada.
+        if (array_key_exists('opp_panel', $_GET)) {
+            header('Cache-Control: private, no-store');
+            if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET' || !in_array($_GET['opp_panel'], ['registrar-envio', 'eventos', 'documentos'], true)) {
+                http_response_code(400);
+                return;
+            }
+            $panel = $_GET['opp_panel'];
+            $vistas = [
+                'registrar-envio' => ['envios', 'opp_envios_fragment'],
+                'eventos' => ['eventos', 'opp_eventos_fragment'],
+                'documentos' => ['documentos', 'opp_documentos_fragment'],
+            ];
+            [$vista, $flag] = $vistas[$panel];
+            $fragmentData = [$flag => true];
+            if ($panel !== 'documentos') {
+                $fragmentData['transportistas'] = $this->model->listarTransportistas();
+                $fragmentData['ciudades'] = $this->model->listarCiudades();
+            }
+            header('Content-Type: text/html; charset=UTF-8');
+            header('X-PN-OPP-Panel: ' . $panel);
+            $this->views->getView('admin/operaciones_por_partida/tabs', $vista, $fragmentData);
+            return;
+        }
         $data['title'] = 'Operaciones por Partida';
         $data['bodegas'] = $this->model->listarBodegasActivas();
         $data['transportistas'] = $this->model->listarTransportistas();

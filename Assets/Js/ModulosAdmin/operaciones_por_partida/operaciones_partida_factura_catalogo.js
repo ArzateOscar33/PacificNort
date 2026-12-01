@@ -288,9 +288,8 @@
   // CARGA
   // ==========================
   function cargarFacturas() {
-    try {
-      if (currentXHR && currentXHR.readyState !== 4) currentXHR.abort();
-    } catch (_) {}
+    clearTimeout(debounceId);
+    const ticket = window.PNOPPLatest.begin("facturas");
 
     const bodega_id = selectBodega ? selectBodega.value || "" : "";
     const term = inputBuscar ? (inputBuscar.value || "").trim() : "";
@@ -313,10 +312,11 @@
 
     const xhr = new XMLHttpRequest();
     currentXHR = xhr;
+    ticket.attach(xhr);
 
     xhr.open("GET", url, true);
     xhr.onreadystatechange = function () {
-      if (xhr.readyState !== 4) return;
+      if (xhr.readyState !== 4 || !ticket.current()) return;
 
       if (xhr.status >= 200 && xhr.status < 300) {
         let res;
@@ -381,6 +381,7 @@
   function bindFilters() {
     if (inputBuscar) {
       inputBuscar.addEventListener("input", function () {
+        window.PNOPPLatest.cancel("facturas");
         clearTimeout(debounceId);
         debounceId = setTimeout(function () {
           currentPage = 1;
